@@ -1,8 +1,26 @@
-import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform, Components } from "react-markdown";
+import rehypeHighlight from "rehype-highlight";
+import rehypeKatex from "rehype-katex";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import "highlight.js/styles/github-dark.css";
 import {
   getArticleAssetUrl,
   isRelativeArticleImage,
 } from "@/lib/article-assets";
+
+const components: Components = {
+  a: ({ href, children }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  ),
+  table: ({ children }) => (
+    <div className="my-4 max-w-full overflow-x-auto">
+      <table className="min-w-max">{children}</table>
+    </div>
+  ),
+};
 
 export function ArticleBody({
   slug,
@@ -12,10 +30,41 @@ export function ArticleBody({
   content: string;
 }) {
   return (
-    <div className="[&>p]:mb-4 [&>p]:text-gray-700 [&>p]:text-sm [&>h2]:text-2xl [&>h2]:font-bold [&>h2]:mb-4 [&>h3]:text-xl [&>h3]:font-bold [&>h3]:mb-4 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:mb-4">
+    <div
+      className="
+        prose prose-gray max-w-none
+        prose-h1:text-2xl
+        wrap-break-word
+
+        # コードブロック
+        prose-pre:p-0
+        prose-pre:bg-transparent
+        prose-pre:rounded-sm
+        prose-pre:overflow-x-auto
+        prose-pre:text-sm
+
+        # コードブロック内のコード
+        [&_pre>code]:overflow-x-auto
+        [&_pre>code]:block
+        [&_pre>code]:p-4!
+
+        # インラインコード
+        [&_:not(pre)>code]:bg-gray-200
+        [&_:not(pre)>code]:rounded
+        [&_:not(pre)>code]:px-1.5
+        [&_:not(pre)>code]:py-0.5
+        [&_:not(pre)>code]:text-xs
+        [&_:not(pre)>code]:font-mono
+        [&_:not(pre)>code]:font-normal
+        prose-code:before:content-none
+        prose-code:after:content-none
+      "
+    >
       <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[rehypeHighlight, rehypeKatex]}
+        components={components}
         urlTransform={(url, key, node) => {
-          // 外部URL・サイト内の絶対URL・アンカーは通常のMarkdownとして扱う。
           if (
             node.tagName === "img" &&
             key === "src" &&
@@ -23,7 +72,6 @@ export function ArticleBody({
           ) {
             return getArticleAssetUrl(slug, url);
           }
-          // 外部リンクなどにもreact-markdown標準のURL検証を残す。
           return defaultUrlTransform(url);
         }}
       >
