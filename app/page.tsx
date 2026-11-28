@@ -1,5 +1,6 @@
 import Container from "@/components/Container";
 import Image from "next/image";
+import Articles from "@/components/Articles";
 export default function Page() {
   return (
     <>
@@ -28,9 +29,12 @@ export default function Page() {
       </Container>
       <Container className="px-2 mt-24">
         <div className="px-6 py-8 bg-white rounded-4xl">
-          <div className="flex flex-col gap-1 mb-6">
-            <h2 className="text-4xl font-bold text-gray-900">Articles</h2>
-            <p className="text-gray-700 text-sm">記事</p>
+          <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-4xl font-bold text-gray-900">Articles</h2>
+              <p className="text-gray-700 text-sm">記事</p>
+            </div>
+            <Articles />
           </div>
         </div>
       </Container>
