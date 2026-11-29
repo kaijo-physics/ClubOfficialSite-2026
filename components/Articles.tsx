@@ -12,13 +12,13 @@ export default async function ArticlesPage() {
           <Link
             key={article.slug}
             href={`/articles/${encodeURIComponent(article.slug)}`}
-            className="block min-w-0 "
+            className="group block min-w-0"
           >
             <div className="flex min-w-0 items-center gap-4">
-              <div className="h-24 w-32 shrink-0 bg-gray-200 sm:h-32 sm:w-48 rounded-lg overflow-hidden">
+              <div className="flex h-24 w-32 shrink-0 items-center justify-center overflow-hidden rounded-md border border-mist-800 bg-zinc-200 sm:h-32 sm:w-48">
                 {article.thumbnailUrl ? (
                   <Image
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-110"
                     src={article.thumbnailUrl}
                     alt=""
                     width={400}
@@ -26,20 +26,19 @@ export default async function ArticlesPage() {
                     loading="lazy"
                   />
                 ) : (
-                  <div className="h-full w-full text-center items-center flex justify-center text-xs text-gray-500">
+                  <div className="flex h-full w-full items-center justify-center text-center text-xs text-zinc-500">
                     No Image
                   </div>
                 )}
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <h3 className="break-words text-lg font-bold">{article.title}</h3>
+                <h3 className="duration text-lg font-bold break-words underline decoration-transparent decoration-[0.8px] underline-offset-4 duration-300 group-hover:decoration-mist-800">
+                  {article.title}
+                </h3>
                 {article.date && (
-                  <p className="text-sm text-gray-400">
+                  <p className="text-sm font-[300] text-mist-800">
                     {formatArticleDate(article.date)}
                   </p>
-                )}
-                {article.summary && (
-                  <p className="break-words text-xs text-gray-500">{article.summary}</p>
                 )}
               </div>
             </div>

@@ -37,13 +37,13 @@ thumbnail: "./images/thumbnail.webp"
 
 ## 処理の役割
 
-| 場所                                           | 役割                                                                            |
-| ---------------------------------------------- | ------------------------------------------------------------------------------- |
-| `lib/articles.ts`                              | サーバー専用。Markdown探索、gray-matterによる解析、公開判定、一覧、画像読み込み |
-| `lib/article-assets.ts`                        | 相対画像パスから公開URLへの変換                                                 |
-| `components/article-body.tsx`                  | react-markdownによる本文表示と本文画像URLの変換                                 |
-| `app/articles/page.tsx`                        | タイトル・サムネイル・日付・概要の一覧                                          |
-| `app/articles/[slug]/page.tsx`                 | 記事取得、404、ページタイトル、本文表示                                         |
+| 場所                                            | 役割                                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| `lib/articles.ts`                               | サーバー専用。Markdown探索、mist-matterによる解析、公開判定、一覧、画像読み込み |
+| `lib/article-assets.ts`                         | 相対画像パスから公開URLへの変換                                                 |
+| `components/article-body.tsx`                   | react-markdownによる本文表示と本文画像URLの変換                                 |
+| `app/articles/page.tsx`                         | タイトル・サムネイル・日付・概要の一覧                                          |
+| `app/articles/[slug]/page.tsx`                  | 記事取得、404、ページタイトル、本文表示                                         |
 | `app/article-assets/[slug]/[...parts]/route.ts` | 共通関数の結果をHTTPレスポンスにする                                            |
 
 公開関数:

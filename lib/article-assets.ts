@@ -4,7 +4,12 @@
  */
 export function isRelativeArticleImage(imageUrl: string): boolean {
   // 空文字、サイトのルートから始まるパス、ページ内リンク、クエリだけのURLは相対画像ではない。
-  if (!imageUrl || imageUrl.startsWith("/") || imageUrl.startsWith("#") || imageUrl.startsWith("?")) {
+  if (
+    !imageUrl ||
+    imageUrl.startsWith("/") ||
+    imageUrl.startsWith("#") ||
+    imageUrl.startsWith("?")
+  ) {
     return false;
   }
   try {

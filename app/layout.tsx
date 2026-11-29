@@ -7,7 +7,7 @@ import "./globals.css";
 const ibmPlexSansJP = IBM_Plex_Sans_JP({
   weight: ["400", "700"],
   variable: "--font-ibm-plex-sans-jp",
-  subsets: ["latin"]
+  subsets: ["latin"],
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${ibmPlexSansJP.variable} ${ibmPlexMono.variable} antialiased`}
     >
-      <body className="flex min-h-screen flex-col bg-gray-100">
+      <body className="grid-background flex min-h-screen flex-col bg-mist-100">
         <Header />
 
         <main className="flex-1">{children}</main>

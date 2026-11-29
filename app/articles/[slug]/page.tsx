@@ -12,42 +12,37 @@ export default async function ArticlePage({ params }: Props) {
   }
 
   return (
-    <main>
-      <Container size="sm" className="px-6 py-10">
-        <article>
-          <div>
-            <div className="flex flex-col gap-10 mt-10 mb-20">
-              <div className="flex flex-col gap-1">
-                <h1 className="text-3xl font-bold text-gray-900">
-                  {article.title}
-                </h1>
-                {article.date && (
-                  <time
-                    dateTime={article.date}
-                    className="text-sm text-gray-500"
-                  >
-                    {formatArticleDate(article.date)}
-                  </time>
-                )}
-              </div>
-
-              {article.thumbnailUrl && (
-                <div className="flex-shrink-0">
-                  <Image
-                    src={article.thumbnailUrl}
-                    alt=""
-                    loading="lazy"
-                    width={800}
-                    height={600}
-                    className="rounded-lg"
-                  />
-                </div>
+    <Container size="md" className="px-4 py-4">
+      <article className="rounded-3xl border border-mist-800 bg-white px-8 py-16 lg:px-16">
+        <div>
+          <div className="mb-20 flex flex-col gap-10">
+            <div className="flex flex-col gap-1">
+              <h1 className="text-3xl font-bold text-mist-800">
+                {article.title}
+              </h1>
+              {article.date && (
+                <time dateTime={article.date} className="text-sm text-mist-500">
+                  {formatArticleDate(article.date)}
+                </time>
               )}
             </div>
-            <ArticleBody slug={article.slug} content={article.content} />
+
+            {article.thumbnailUrl && (
+              <div className="flex-shrink-0">
+                <Image
+                  src={article.thumbnailUrl}
+                  alt=""
+                  loading="lazy"
+                  width={800}
+                  height={600}
+                  className="rounded-lg"
+                />
+              </div>
+            )}
           </div>
-        </article>
-      </Container>
-    </main>
+          <ArticleBody slug={article.slug} content={article.content} />
+        </div>
+      </article>
+    </Container>
   );
 }

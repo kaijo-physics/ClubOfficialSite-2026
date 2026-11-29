@@ -14,13 +14,13 @@ export default async function ArticlesPage() {
             key={article.slug}
             href={`/articles/${encodeURIComponent(article.slug)}`}
           >
-            <div className="border m-4 p-4">
+            <div className="m-4 border p-4">
               <h3 className="text-xl font-bold">{article.title}</h3>
               {article.thumbnailUrl && (
                 <img src={article.thumbnailUrl} alt="" loading="lazy" />
               )}
               {article.date && (
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-mist-500">
                   {formatArticleDate(article.date)}
                 </p>
               )}

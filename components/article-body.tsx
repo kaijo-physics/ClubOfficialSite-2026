@@ -30,36 +30,7 @@ export function ArticleBody({
   content: string;
 }) {
   return (
-    <div
-      className="
-        prose prose-gray max-w-none
-        prose-h1:text-2xl
-        wrap-break-word
-
-        # コードブロック
-        prose-pre:p-0
-        prose-pre:bg-transparent
-        prose-pre:rounded-sm
-        prose-pre:overflow-x-auto
-        prose-pre:text-sm
-
-        # コードブロック内のコード
-        [&_pre>code]:overflow-x-auto
-        [&_pre>code]:block
-        [&_pre>code]:p-4!
-
-        # インラインコード
-        [&_:not(pre)>code]:bg-gray-200
-        [&_:not(pre)>code]:rounded
-        [&_:not(pre)>code]:px-1.5
-        [&_:not(pre)>code]:py-0.5
-        [&_:not(pre)>code]:text-xs
-        [&_:not(pre)>code]:font-mono
-        [&_:not(pre)>code]:font-normal
-        prose-code:before:content-none
-        prose-code:after:content-none
-      "
-    >
+    <div className="prose prose-mist prose-h1:text-2xl # コードブロック prose-pre:p-0 prose-pre:bg-transparent prose-pre:rounded-sm prose-pre:overflow-x-auto prose-pre:text-sm # コードブロック内のコード # インラインコード prose-code:before:content-none prose-code:after:content-none prose-img:rounded-xs prose-img:max-h-[400px] prose-img:mx-auto max-w-none wrap-break-word [&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-mist-200 [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-xs [&_:not(pre)>code]:font-normal [&_pre>code]:block [&_pre>code]:overflow-x-auto [&_pre>code]:p-4!">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeHighlight, rehypeKatex]}

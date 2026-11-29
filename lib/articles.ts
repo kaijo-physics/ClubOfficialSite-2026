@@ -56,7 +56,7 @@ export async function getArticle(slug: string): Promise<Article | null> {
 
   const markdownFilePath = path.join(directory, markdownFiles[0].name);
   const markdownSource = await fs.readFile(markdownFilePath, "utf8");
-  // gray-matterがfrontmatterと本文に分ける。
+  // mist-matterがfrontmatterと本文に分ける。
   const { data: frontmatter, content } = matter(markdownSource);
 
   // 下書きは記事ページにも一覧にも出さない。画像配信も後でこの関数を使って同じ判定をする。
@@ -70,7 +70,7 @@ export async function getArticle(slug: string): Promise<Article | null> {
   const title = frontmatter.title;
 
   let date = frontmatter.date;
-  // gray-matterはYAMLの日付をDateオブジェクトに変換するため、文字列のYYYY-MM-DD形式に戻す必要がある。
+  // mist-matterはYAMLの日付をDateオブジェクトに変換するため、文字列のYYYY-MM-DD形式に戻す必要がある。
   if (frontmatter.date instanceof Date) {
     // Dateオブジェクトになっている場合は、YYYY-MM-DD形式の文字列にする。スライスの仕組みは(0, 10)で、YYYY-MM-DDの10文字を切り出す。
     date = frontmatter.date.toISOString().slice(0, 10);
@@ -116,25 +116,27 @@ export async function getAllArticles(): Promise<ArticleSummary[]> {
       .filter((articleDirectory) => articleDirectory.isDirectory())
       .map((articleDirectory) => getArticle(articleDirectory.name)),
   );
-  return articleResults
-    // getArticleは非公開記事をnullで返すので、公開記事だけに絞る。
-    .filter((article): article is Article => article !== null)
-    // 一覧では本文を使わないため、ArticleSummaryの項目だけ取り出す。
-    .map((article) => ({
-      slug: article.slug,
-      title: article.title,
-      date: article.date,
-      summary: article.summary,
-      thumbnailUrl: article.thumbnailUrl,
-    }))
-    .sort((a, b) => {
-      // YYYY-MM-DD形式なら文字列の比較で新しい日付が先になる。同じ日付はslug順にする。
-      const dateOrder = (b.date ?? "").localeCompare(a.date ?? "");
-      if (dateOrder !== 0) {
-        return dateOrder;
-      }
-      return a.slug.localeCompare(b.slug);
-    });
+  return (
+    articleResults
+      // getArticleは非公開記事をnullで返すので、公開記事だけに絞る。
+      .filter((article): article is Article => article !== null)
+      // 一覧では本文を使わないため、ArticleSummaryの項目だけ取り出す。
+      .map((article) => ({
+        slug: article.slug,
+        title: article.title,
+        date: article.date,
+        summary: article.summary,
+        thumbnailUrl: article.thumbnailUrl,
+      }))
+      .sort((a, b) => {
+        // YYYY-MM-DD形式なら文字列の比較で新しい日付が先になる。同じ日付はslug順にする。
+        const dateOrder = (b.date ?? "").localeCompare(a.date ?? "");
+        if (dateOrder !== 0) {
+          return dateOrder;
+        }
+        return a.slug.localeCompare(b.slug);
+      })
+  );
 }
 
 /**
@@ -169,7 +171,10 @@ export async function getArticleAsset(slug: string, parts: string[]) {
       return null;
     }
     // Route Handlerへ返すため、Node.jsのBufferをWeb Responseで扱えるUint8Arrayにする。
-    return { imageData: new Uint8Array(await fs.readFile(imageFilePath)), contentType };
+    return {
+      imageData: new Uint8Array(await fs.readFile(imageFilePath)),
+      contentType,
+    };
   } catch (error) {
     // ファイルがない場合は「画像なし」として扱い、それ以外のエラーは呼び出し元へ返す。
     if (isMissing(error)) {
@@ -191,8 +196,14 @@ export function formatArticleDate(date: string) {
  * 空文字、`.`、`..`、区切り文字を含む名前を拒否し、別フォルダへ移動できないようにする。
  */
 function isSafePathSegment(name: string): boolean {
-  return !!name && name !== "." && name !== ".." &&
-    !name.includes("/") && !name.includes("\\") && !name.includes("\0");
+  return (
+    !!name &&
+    name !== "." &&
+    name !== ".." &&
+    !name.includes("/") &&
+    !name.includes("\\") &&
+    !name.includes("\0")
+  );
 }
 
 /**
@@ -200,8 +211,11 @@ function isSafePathSegment(name: string): boolean {
  * それ以外のエラーまで「記事がない」と扱うと、権限や設定の問題を見落とすため分ける。
  */
 function isMissing(error: unknown): boolean {
-  return error instanceof Error && "code" in error &&
-    (error.code === "ENOENT" || error.code === "ENOTDIR"); // ファイルやフォルダがない、またはディレクトリではない
+  return (
+    error instanceof Error &&
+    "code" in error &&
+    (error.code === "ENOENT" || error.code === "ENOTDIR")
+  ); // ファイルやフォルダがない、またはディレクトリではない
 }
 
 /**
