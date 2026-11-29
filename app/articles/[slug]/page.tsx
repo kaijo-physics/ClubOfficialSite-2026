@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
-import { ArticleBody } from "@/components/article-body";
+import { ArticleBody } from "./ArticleBody";
 import Container from "@/components/Container";
-import { formatArticleDate, getArticle } from "@/lib/articles";
+import { formatArticleDate, getPublishedArticle } from "@/lib/articles";
 import Image from "next/image";
-type Props = { params: Promise<{ slug: string }> };
+type ArticleDetailPageProps = { params: Promise<{ slug: string }> };
 
-export default async function ArticlePage({ params }: Props) {
-  const article = await getArticle((await params).slug);
+export default async function ArticleDetailPage({
+  params,
+}: ArticleDetailPageProps) {
+  const article = await getPublishedArticle((await params).slug);
   if (article === null) {
     notFound();
   }

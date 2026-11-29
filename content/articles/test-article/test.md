@@ -3,7 +3,6 @@ title: "Markdown表示テスト"
 date: "2026-11-28"
 draft: false
 thumbnail: "test.jpg"
-summary: "Markdownの表示を確認するための記事です。"
 ---
 
 # Markdown表示テスト

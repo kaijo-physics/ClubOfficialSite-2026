@@ -4,10 +4,7 @@ import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import "highlight.js/styles/github-dark.css";
-import {
-  getArticleAssetUrl,
-  isRelativeArticleImage,
-} from "@/lib/article-assets";
+import { resolveArticleImageUrl } from "@/lib/article-image-urls";
 
 const components: Components = {
   a: ({ href, children }) => (
@@ -36,12 +33,10 @@ export function ArticleBody({
         rehypePlugins={[rehypeHighlight, rehypeKatex]}
         components={components}
         urlTransform={(url, key, node) => {
-          if (
-            node.tagName === "img" &&
-            key === "src" &&
-            isRelativeArticleImage(url)
-          ) {
-            return getArticleAssetUrl(slug, url);
+          if (node.tagName === "img" && key === "src") {
+            return (
+              resolveArticleImageUrl(slug, url) ?? defaultUrlTransform(url)
+            );
           }
           return defaultUrlTransform(url);
         }}

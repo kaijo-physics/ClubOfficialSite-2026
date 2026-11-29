@@ -1,7 +1,10 @@
 import Container from "@/components/Container";
-import Image from "next/image";
-import Articles from "@/components/Articles";
-export default function Page() {
+import ArticleList from "@/components/ArticleList";
+import { listPublishedArticles } from "@/lib/articles";
+
+export default async function HomePage() {
+  const articles = await listPublishedArticles();
+
   return (
     <div className="mt-8 flex flex-col gap-24">
       <Container size="md" className="px-4">
@@ -32,7 +35,7 @@ export default function Page() {
               <h2 className="text-4xl font-black text-mist-800">Articles</h2>
               <p className="text-sm text-mist-800">記事</p>
             </div>
-            <Articles />
+            <ArticleList articles={articles} />
           </div>
         </div>
       </Container>

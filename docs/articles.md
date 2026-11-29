@@ -15,7 +15,6 @@ content/articles/my-experiment/
 title: "実験の紹介"
 date: "2026-10-03"
 draft: false
-summary: "記事一覧に表示する概要"
 thumbnail: "./images/thumbnail.webp"
 ---
 
@@ -29,7 +28,7 @@ thumbnail: "./images/thumbnail.webp"
 - `title` は公開記事で必須です。本文側の先頭の `# タイトル` は不要です。
 - `date` は任意。指定する場合は `YYYY-MM-DD`（例: `"2026-10-03"`）。厳密な形式・実在日付の検証は行いません。一覧は日付の新しい順、日付なしは末尾です。
 - `draft` は省略すると `false`。`true` の記事は一覧・記事URL・画像URLからアクセスできません。
-- `summary`、`thumbnail` は任意。サムネイルは記事フォルダ内の相対パスです。
+- `thumbnail` は任意。サムネイルは記事フォルダ内の相対パスです。
 - 本文画像も記事フォルダ基準の相対パスを使えます。外部URLや `/` 始まりのURLはそのまま扱います。
 - PNG・JPEG・WebP・GIF・AVIFを配信します。Markdown、HTML、SVG、動画、PDFなどは現在の画像ルートから配信しません。
 - フォルダがない場合は404、Markdownが0個/複数・title未指定の場合は原稿エラーです。その他のfrontmatterは記載した型・形式で書く前提にしています。
@@ -39,21 +38,23 @@ thumbnail: "./images/thumbnail.webp"
 
 | 場所                                            | 役割                                                                            |
 | ----------------------------------------------- | ------------------------------------------------------------------------------- |
-| `lib/articles.ts`                               | サーバー専用。Markdown探索、mist-matterによる解析、公開判定、一覧、画像読み込み |
-| `lib/article-assets.ts`                         | 相対画像パスから公開URLへの変換                                                 |
-| `components/article-body.tsx`                   | react-markdownによる本文表示と本文画像URLの変換                                 |
-| `app/articles/page.tsx`                         | タイトル・サムネイル・日付・概要の一覧                                          |
+| `lib/articles.ts`                               | サーバー専用。Markdown探索、gray-matterによる解析、公開判定、一覧、画像読み込み |
+| `lib/article-image-urls.ts`                     | 相対画像パスから公開URLへの変換                                                 |
+| `components/ArticleBody.tsx`                    | react-markdownによる本文表示と本文画像URLの変換                                 |
+| `app/articles/page.tsx`                         | タイトル・サムネイル・日付の一覧                                                |
 | `app/articles/[slug]/page.tsx`                  | 記事取得、404、ページタイトル、本文表示                                         |
 | `app/article-assets/[slug]/[...parts]/route.ts` | 共通関数の結果をHTTPレスポンスにする                                            |
 
 公開関数:
 
-- `getAllArticles(): Promise<ArticleSummary[]>` — 公開記事の概要一覧。本文は返しません。
-- `getArticle(slug): Promise<Article | null>` — 公開記事の概要と本文。不存在・下書きはnull。
-- `getArticleAssetUrl(slug, relativePath): string` — サムネイルと本文画像で共用するURL変換。
-- `getArticleAsset(slug, parts)` — 公開記事内の許可された画像を読み、データとContent-Typeを返す。
+- `listPublishedArticles(): Promise<Article[]>` — 公開記事を新着順で返します。
+- `getPublishedArticle(slug): Promise<Article | null>` — 公開記事を本文付きで返します。不存在・下書きはnull。
+- `resolveArticleImageUrl(slug, imagePath): string | undefined` — サムネイルと本文画像で共用するURL変換。
+- `readArticleImage(slug, parts)` — 公開記事内の許可された画像を読み、データとContent-Typeを返す。
 
 `thumbnailUrl` は表示用のURLです。`content` はfrontmatterを除いたMarkdown文字列です。ディレクトリパスや生のfrontmatterをページ側で操作する必要はありません。
+
+記事を1件読む入口は `getPublishedArticle()` です。詳細ページはこの関数を直接呼び、一覧は記事フォルダごとに呼んで新着順に並べます。画像配信もこの関数で記事の公開を確認します。ホームと記事一覧は取得した配列を共通の `ArticleList` に渡して表示します。
 
 ## Vercel
 

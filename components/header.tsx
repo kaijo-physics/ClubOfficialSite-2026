@@ -1,7 +1,7 @@
 import Image from "next/image";
 import icon from "@/public/物理部ロゴ.svg";
 import Container from "@/components/Container";
-export default function Header() {
+export default function SiteHeader() {
   return (
     <header>
       <Container className="px-4 py-4">
