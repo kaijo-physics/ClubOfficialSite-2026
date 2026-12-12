@@ -20,41 +20,40 @@ thumbnail: "./images/thumbnail.webp"
 
 本文をここに書きます。
 
-![実験装置](./images/setup.webp)
+![センサーを取り付けた実験台](./images/setup.webp "測定に使った実験装置")
 
 [参考動画](https://www.youtube.com/)
 ```
 
 - `title` は公開記事で必須です。本文側の先頭の `# タイトル` は不要です。
-- `date` は任意。指定する場合は `YYYY-MM-DD`（例: `"2026-10-03"`）。厳密な形式・実在日付の検証は行いません。一覧は日付の新しい順、日付なしは末尾です。
+- `date` は任意。指定する場合は `YYYY-MM-DD`（例: `"2026-10-03"`）。YAMLの日付は文字列に変換します。厳密な形式・実在日付の検証は行いません。一覧は日付の新しい順、日付なしは末尾です。
 - `draft` は省略すると `false`。`true` の記事は一覧・記事URL・画像URLからアクセスできません。
 - `thumbnail` は任意。サムネイルは記事フォルダ内の相対パスです。
 - 本文画像も記事フォルダ基準の相対パスを使えます。外部URLや `/` 始まりのURLはそのまま扱います。
+- 本文画像の `[]` 内は代替テキストです。画像パスの後に引用符で囲んだ説明を書くと、画像の下に表示されます。
 - PNG・JPEG・WebP・GIF・AVIFを配信します。Markdown、HTML、SVG、動画、PDFなどは現在の画像ルートから配信しません。
-- フォルダがない場合は404、Markdownが0個/複数・title未指定の場合は原稿エラーです。その他のfrontmatterは記載した型・形式で書く前提にしています。
+- フォルダがない場合は404、Markdownが0個または複数の場合、公開記事の `title` が空か文字列以外の場合、`date` が文字列・YAMLの日付以外の場合は原稿エラーです。
 - Markdown内のHTMLや独自の動画埋め込み構文は追加していません。通常のリンクが使えます。
 
 ## 処理の役割
 
-| 場所                                            | 役割                                                                            |
-| ----------------------------------------------- | ------------------------------------------------------------------------------- |
-| `lib/articles.ts`                               | サーバー専用。Markdown探索、gray-matterによる解析、公開判定、一覧、画像読み込み |
-| `lib/article-image-urls.ts`                     | 相対画像パスから公開URLへの変換                                                 |
-| `components/ArticleBody.tsx`                    | react-markdownによる本文表示と本文画像URLの変換                                 |
-| `app/articles/page.tsx`                         | タイトル・サムネイル・日付の一覧                                                |
-| `app/articles/[slug]/page.tsx`                  | 記事取得、404、ページタイトル、本文表示                                         |
-| `app/article-assets/[slug]/[...parts]/route.ts` | 共通関数の結果をHTTPレスポンスにする                                            |
+| 場所                                            | 役割                                                                        |
+| ----------------------------------------------- | --------------------------------------------------------------------------- |
+| `lib/articles/repository.ts`                    | サーバー専用。Markdown探索、frontmatterの解析、公開判定、一覧、画像読み込み |
+| `lib/articles/types.ts`                         | 一覧用の `ArticleSummary` と本文付きの `Article` の型                       |
+| `lib/articles/urls.ts`                          | 記事リンクの組み立てと、相対画像パスから公開URLへの変換                     |
+| `components/articles/`                          | トップと記事一覧で使う記事カード・行・サムネイル・日付の表示                |
+| `app/articles/[slug]/_components/`              | Markdown本文の表示、本文画像URLの変換、コードのコピー                       |
+| `app/articles/page.tsx`                         | 記事一覧ページ                                                              |
+| `app/articles/[slug]/page.tsx`                  | 記事取得、404、タイトルと本文の表示                                         |
+| `app/article-assets/[slug]/[...parts]/route.ts` | 画像の読み込み結果をHTTPレスポンスに変換                                    |
 
-公開関数:
+- `listPublishedArticles(): Promise<ArticleSummary[]>` は、公開記事の概要を新着順で返します。
+- `getPublishedArticle(slug): Promise<Article | null>` は、公開記事を本文付きで返します。不在・下書きの場合は `null` を返します。
+- `resolveArticleImageUrl(slug, imagePath): string | undefined` は、サムネイルと本文画像の相対パスを公開URLに変換します。
+- `readPublishedArticleImage(slug, parts)` は、公開記事内の許可された画像を読み、データとContent-Typeを返します。
 
-- `listPublishedArticles(): Promise<Article[]>` — 公開記事を新着順で返します。
-- `getPublishedArticle(slug): Promise<Article | null>` — 公開記事を本文付きで返します。不存在・下書きはnull。
-- `resolveArticleImageUrl(slug, imagePath): string | undefined` — サムネイルと本文画像で共用するURL変換。
-- `readArticleImage(slug, parts)` — 公開記事内の許可された画像を読み、データとContent-Typeを返す。
-
-`thumbnailUrl` は表示用のURLです。`content` はfrontmatterを除いたMarkdown文字列です。ディレクトリパスや生のfrontmatterをページ側で操作する必要はありません。
-
-記事を1件読む入口は `getPublishedArticle()` です。詳細ページはこの関数を直接呼び、一覧は記事フォルダごとに呼んで新着順に並べます。画像配信もこの関数で記事の公開を確認します。ホームと記事一覧は取得した配列を共通の `ArticleList` に渡して表示します。
+`thumbnailUrl` は表示用のURLです。`content` はfrontmatterを除いたMarkdown文字列です。ホームは `ArticleCardGrid`、記事一覧ページは `ArticleList` を使い、記事ごとの表示は `ArticlePreview` を共用します。
 
 ## Vercel
 

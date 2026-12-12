@@ -1,0 +1,26 @@
+.dark,
+.menu[open] > summary {
+  --color-surface: var(--color-black);
+  --color-heading: var(--color-white);
+  --color-line: var(--color-mist-600);
+  --color-line-strong: var(--color-mist-400);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu[open] > .panel {
+    animation: header-menu-expand 260ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+}
+
+@keyframes header-menu-expand {
+  from {
+    clip-path: inset(
+      0 0 max(0px, 100% - 3.75rem) max(0px, 100% - 3.75rem) round
+        var(--radius-3xl)
+    );
+  }
+
+  to {
+    clip-path: inset(0 round var(--radius-3xl));
+  }
+}

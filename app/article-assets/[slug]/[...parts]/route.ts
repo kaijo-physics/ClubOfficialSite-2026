@@ -1,15 +1,14 @@
-import { readArticleImage } from "@/lib/articles";
+import { readPublishedArticleImage } from "@/lib/articles/repository";
 
 // Node.jsのファイル読み込み機能を使うため、Node.js環境で実行する。
 export const runtime = "nodejs";
 
-type RouteContext = { params: Promise<{ slug: string; parts: string[] }> };
-
-export async function GET(_request: Request, { params }: RouteContext) {
-  // Next.jsのparamsはPromise。[...parts]は残りのURL区間を配列で受け取る。
-  // 例: /article-assets/demo/images/photo.png → slug="demo", parts=["images", "photo.png"]
+export async function GET(
+  _request: Request,
+  { params }: RouteContext<"/article-assets/[slug]/[...parts]">,
+) {
   const { slug, parts } = await params;
-  const image = await readArticleImage(slug, parts);
+  const image = await readPublishedArticleImage(slug, parts);
   if (image === null) {
     return new Response(null, { status: 404 });
   }

@@ -1,0 +1,22 @@
+import type { ArticleSummary } from "@/lib/articles/types";
+import ArticlePreview from "./ArticlePreview";
+
+export default function ArticleCardGrid({
+  articles,
+}: {
+  articles: ArticleSummary[];
+}) {
+  if (articles.length === 0) {
+    return <p>公開されている記事はありません。</p>;
+  }
+
+  return (
+    <ul className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] sm:gap-x-6 sm:gap-y-10">
+      {articles.map((article) => (
+        <li key={article.slug} className="min-w-0">
+          <ArticlePreview article={article} variant="card" />
+        </li>
+      ))}
+    </ul>
+  );
+}

@@ -1,7 +1,7 @@
 ---
 title: "Markdown表示テスト"
 date: "2026-11-28"
-draft: false
+draft: true
 thumbnail: "test.jpg"
 ---
 
@@ -89,9 +89,9 @@ https://example.com
 
 ## 9. 画像
 
-![テスト画像](https://placehold.co/800x450)
+![テスト画像](https://placehold.co/800x450 "800x450のテスト画像")
 
-![記事内の相対画像](./test.jpg)
+![記事内の相対画像](./test.jpg "記事内の相対画像")
 
 ![存在しない画像](./not-found.png)
 

@@ -1,0 +1,47 @@
+.body {
+  --tw-prose-body: var(--color-body);
+  --tw-prose-headings: var(--color-heading);
+  --tw-prose-lead: var(--color-muted);
+  --tw-prose-links: var(--color-heading);
+  --tw-prose-bold: var(--color-heading);
+  --tw-prose-counters: var(--color-muted);
+  --tw-prose-bullets: var(--color-line-strong);
+  --tw-prose-hr: var(--color-line);
+  --tw-prose-quotes: var(--color-heading);
+  --tw-prose-quote-borders: var(--color-line);
+  --tw-prose-captions: var(--color-muted);
+  --tw-prose-kbd: var(--color-heading);
+  --tw-prose-kbd-shadows: color-mix(
+    in oklab,
+    var(--color-heading) 10%,
+    transparent
+  );
+  --tw-prose-code: var(--color-heading);
+  --tw-prose-pre-code: var(--color-mist-200);
+  --tw-prose-pre-bg: var(--color-surface-dark);
+  --tw-prose-th-borders: var(--color-line-strong);
+  --tw-prose-td-borders: var(--color-line);
+}
+
+.body :global(.hljs) {
+  color: var(--tw-prose-pre-code);
+  background-color: var(--color-surface-dark);
+}
+
+.body :global(.katex-display),
+.body :not(:global(.katex-display)) > :global(.katex) {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* 長い数式も左端から読めるよう、スクロール領域の中で幅を確保する。 */
+.body :global(.katex-display) > :global(.katex) {
+  width: max-content;
+  min-width: 100%;
+}
+
+.body :not(:global(.katex-display)) > :global(.katex) {
+  display: inline-block;
+  vertical-align: middle;
+}

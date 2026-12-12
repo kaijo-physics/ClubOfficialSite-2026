@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans_JP, IBM_Plex_Mono } from "next/font/google";
-import SiteHeader from "@/components/header";
-import SiteFooter from "@/components/footer";
+import SiteHeader from "@/components/layout/SiteHeader";
+import SiteFooter from "@/components/layout/SiteFooter";
 import "./globals.css";
+import styles from "./layout.module.css";
 
 const ibmPlexSansJP = IBM_Plex_Sans_JP({
   weight: ["400", "700"],
@@ -25,12 +26,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${ibmPlexSansJP.variable} ${ibmPlexMono.variable} antialiased`}
+      className={`${ibmPlexSansJP.variable} ${ibmPlexMono.variable} bg-canvas overscroll-y-none antialiased`}
     >
-      <body className="grid-background flex min-h-screen flex-col bg-mist-100">
+      <body
+        className={`${styles.gridBackground} bg-canvas text-body flex min-h-screen flex-col`}
+      >
         <SiteHeader />
 
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 pt-8 pb-12">{children}</main>
 
         <SiteFooter />
       </body>

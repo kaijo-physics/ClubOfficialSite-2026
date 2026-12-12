@@ -3,19 +3,12 @@ import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
-import { resolveArticleImageUrl } from "./article-image-urls";
+import { resolveArticleImageUrl } from "./urls";
+import type { Article, ArticleSummary } from "./types";
 
 const ARTICLES_DIR = path.join(process.cwd(), "content", "articles");
 
-export type Article = {
-  slug: string;
-  title: string;
-  date?: string;
-  thumbnailUrl?: string;
-  content: string;
-};
-
-const IMAGE_TYPES: Record<string, string> = {
+const IMAGE_TYPES: Record<string, string | undefined> = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
@@ -41,80 +34,78 @@ export async function getPublishedArticle(
   const markdownFiles = entries.filter(
     (entry) => entry.isFile() && entry.name.endsWith(".md"),
   );
-  if (markdownFiles.length !== 1) {
+  const [markdownFile] = markdownFiles;
+  if (!markdownFile || markdownFiles.length !== 1) {
     throw new Error(`${slug}: .mdファイルを1つ置いてください`);
   }
 
   const source = await fs.readFile(
-    path.join(directory, markdownFiles[0].name),
+    path.join(directory, markdownFile.name),
     "utf8",
   );
   const { data, content } = matter(source);
-  if (data.draft === true) {
+  const { title, date, draft, thumbnail }: Record<string, unknown> = data;
+  if (draft === true) {
     return null;
   }
-  if (!data.title) {
-    throw new Error(`${slug}: titleが必要です`);
+  if (typeof title !== "string" || !title.trim()) {
+    throw new Error(`${slug}: titleには空でない文字列が必要です`);
   }
-
-  // YAMLの日付はDateに変換されることがあるため、YYYY-MM-DDに戻す。
-  const date =
-    data.date instanceof Date
-      ? data.date.toISOString().slice(0, 10)
-      : data.date;
 
   return {
     slug,
-    title: data.title,
-    date,
-    thumbnailUrl: resolveArticleImageUrl(slug, data.thumbnail),
+    title,
+    date: normalizeArticleDate(slug, date),
+    thumbnailUrl: resolveArticleImageUrl(slug, thumbnail),
     content,
   };
 }
 
-/* 公開された記事のリストを新しい順に取得する */
-export async function listPublishedArticles(): Promise<Article[]> {
-  const entries = await readDirectoryIfExists(ARTICLES_DIR); // 候補
+/** 公開記事の概要を、新着順に返す。 */
+export async function listPublishedArticles(): Promise<ArticleSummary[]> {
+  const entries = await readDirectoryIfExists(ARTICLES_DIR);
   if (!entries) {
     return [];
   }
 
   const articles = await Promise.all(
     entries
-      .filter((entry) => entry.isDirectory()) // ディレクトリだけを対象にする
+      .filter((entry) => entry.isDirectory())
       .map((entry) => getPublishedArticle(entry.name)),
   );
 
   return articles
-    .filter((article) => article !== null) // 空の記事を除外する
-    .map((article) => article as Article) // nullを除外したので型を絞る
-    .sort((a, b) => { // 日付でソート
-      const newestFirst = (b.date ?? "").localeCompare(a.date ?? "");
-      return newestFirst || a.slug.localeCompare(b.slug);
+    .filter((article) => article !== null)
+    .map(({ slug, title, date, thumbnailUrl }) => ({
+      slug,
+      title,
+      date,
+      thumbnailUrl,
+    }))
+    .sort((first, second) => {
+      const newestFirst = (second.date ?? "").localeCompare(first.date ?? "");
+      return newestFirst || first.slug.localeCompare(second.slug);
     });
 }
 
 /** 公開記事に付属する画像だけを配信する。 */
-export async function readArticleImage(slug: string, parts: string[]) {
-  // 画像のパスが安全かどうかをチェックする
-  if (parts.length === 0 || !parts.every(isSafePathSegment)) {
+export async function readPublishedArticleImage(slug: string, parts: string[]) {
+  const fileName = parts.at(-1);
+  if (!fileName || !parts.every(isSafePathSegment)) {
     return null;
   }
 
-  // 画像の拡張子からContent-Typeを決定する
-  const contentType = IMAGE_TYPES[path.extname(parts[parts.length - 1])];
+  const contentType = IMAGE_TYPES[path.extname(fileName)];
   if (!contentType) {
     return null;
   }
 
-  // 記事が存在するかどうかをチェックする
   if (!(await getPublishedArticle(slug))) {
     return null;
   }
 
-  // 画像ファイルが存在するかどうかをチェックする
   const imagePath = path.join(ARTICLES_DIR, slug, ...parts);
-  
+
   try {
     if (!(await fs.stat(imagePath)).isFile()) {
       return null;
@@ -131,8 +122,15 @@ export async function readArticleImage(slug: string, parts: string[]) {
   }
 }
 
-export function formatArticleDate(date: string) {
-  return date.replaceAll("-", "/");
+function normalizeArticleDate(slug: string, date: unknown): string | undefined {
+  if (date == null || typeof date === "string") {
+    return date ?? undefined;
+  }
+  // gray-matterは引用符のないYAMLの日付をDateに変換する。
+  if (date instanceof Date && Number.isFinite(date.getTime())) {
+    return date.toISOString().slice(0, 10);
+  }
+  throw new Error(`${slug}: dateには日付または文字列が必要です`);
 }
 
 async function readDirectoryIfExists(directory: string) {
