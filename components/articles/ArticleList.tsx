@@ -11,7 +11,7 @@ export default function ArticleList({
   }
 
   return (
-    <ul className="max-sm:divide-line max-sm:divide-y sm:grid sm:grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] sm:gap-x-6 sm:gap-y-10 sm:pt-8">
+    <ul className="max-sm:divide-line max-sm:divide-y sm:grid sm:grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] sm:gap-x-6 sm:gap-y-8 sm:pt-8">
       {articles.map((article) => (
         <li key={article.slug} className="min-w-0">
           <ArticlePreview article={article} variant="archive" />

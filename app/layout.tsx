@@ -33,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       >
         <SiteHeader />
 
-        <main className="flex-1 pt-4 pb-20">{children}</main>
+        <main className="flex-1 pt-2 sm:pt-4 pb-20">{children}</main>
 
         <SiteFooter />
       </body>
