@@ -7,7 +7,7 @@ import ArticleDate from "@/components/articles/ArticleDate";
 import { getPublishedArticle } from "@/lib/articles/repository";
 
 const bodyId = "article-body";
-const articleSidebarClassName = "absolute inset-y-0 hidden min-[1300px]:block";
+const headerId = "article-header";
 
 export default async function ArticleDetailPage({
   params,
@@ -19,27 +19,42 @@ export default async function ArticleDetailPage({
   }
 
   return (
-    <div className="relative sm:max-w-4xl">
-      <div className={`${articleSidebarClassName} right-full w-max pr-8`}>
-        <Button href="/articles" variant="secondary" className="sticky top-8">
-          <ArrowLeft aria-hidden="true" size={16} />
-          記事一覧
-        </Button>
-      </div>
-      <article className="border-line bg-surface -mx-2 flex flex-col gap-10 overflow-hidden border-y px-6 py-14 sm:mx-0 sm:gap-12 sm:rounded-3xl sm:border-x sm:px-12 sm:py-16">
-        <div className="border-line text-heading flex flex-col gap-2 border-b pb-12">
-          <ArticleDate date={article.date} className="text-sm" />
-          <h1 className="text-heading text-3xl font-bold">{article.title}</h1>
+    <div className="relative">
+      <article className="border-line bg-surface -mx-2 max-w-[860px] overflow-hidden border-y px-6 py-12 sm:mx-0 sm:rounded-3xl sm:border-x md:p-12">
+        <div className="flex flex-col gap-10 sm:gap-12">
+          <div className="flex flex-col gap-6 sm:gap-8">
+            <header
+              id={headerId}
+              className="border-line text-heading flex flex-col gap-2 border-b pb-4 sm:pb-6"
+            >
+              <ArticleDate date={article.date} className="text-sm" />
+              <h1 className="text-heading text-3xl font-bold">
+                {article.title}
+              </h1>
+            </header>
+            <ArticleBody
+              id={bodyId}
+              slug={article.slug}
+              content={article.content}
+            />
+          </div>
+          <footer className="border-line flex justify-center border-t pt-10">
+            <Button
+              href="/articles"
+              variant="secondary"
+              className="justify-center max-sm:w-full sm:min-h-12 sm:min-w-80 sm:text-base"
+            >
+              <ArrowLeft aria-hidden="true" size={16} />
+              記事一覧に戻る
+            </Button>
+          </footer>
         </div>
-        <ArticleBody
-          id={bodyId}
-          slug={article.slug}
-          content={article.content}
-        />
       </article>
-      <aside className={`${articleSidebarClassName} left-full w-56 pl-8`}>
-        <ArticleTableOfContents key={article.slug} bodyId={bodyId} />
-      </aside>
+      <ArticleTableOfContents
+        key={article.slug}
+        bodyId={bodyId}
+        headerId={headerId}
+      />
     </div>
   );
 }

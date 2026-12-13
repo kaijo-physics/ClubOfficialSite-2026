@@ -11,14 +11,23 @@ type HeadingLink = {
   level: number;
 };
 
-export default function ArticleTableOfContents({ bodyId }: { bodyId: string }) {
+export default function ArticleTableOfContents({
+  bodyId,
+  headerId,
+}: {
+  bodyId: string;
+  headerId: string;
+}) {
   const [links, setLinks] = useState<HeadingLink[]>([]);
   const [activeId, setActiveId] = useState<string>();
+  const [position, setPosition] = useState({ top: 0, left: 0 });
   const list = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const body = document.getElementById(bodyId);
-    if (!body) return;
+    const header = document.getElementById(headerId);
+    const article = header?.closest("article");
+    if (!body || !header || !article) return;
 
     const headings = Array.from(
       body.querySelectorAll<HTMLElement>("[data-article-heading]"),
@@ -49,7 +58,17 @@ export default function ArticleTableOfContents({ bodyId }: { bodyId: string }) {
       if (!frame) frame = window.requestAnimationFrame(updateActiveHeading);
     }
 
-    const observer = new ResizeObserver(scheduleUpdate);
+    const alignToArticle = () => {
+      const top =
+        article.offsetTop +
+        header.getBoundingClientRect().bottom -
+        article.getBoundingClientRect().top;
+      setPosition({ top, left: article.offsetLeft + article.offsetWidth });
+    };
+    const observer = new ResizeObserver(() => {
+      alignToArticle();
+      scheduleUpdate();
+    });
 
     function stopTracking() {
       window.removeEventListener("scroll", scheduleUpdate);
@@ -59,9 +78,11 @@ export default function ArticleTableOfContents({ bodyId }: { bodyId: string }) {
       frame = 0;
     }
 
-    function syncViewport() {
+    const syncViewport = () => {
       stopTracking();
+      if (!viewport.matches) return;
 
+      alignToArticle();
       setLinks(
         headings.map((heading) => ({
           id: heading.id,
@@ -70,13 +91,13 @@ export default function ArticleTableOfContents({ bodyId }: { bodyId: string }) {
         })),
       );
 
-      if (!viewport.matches || !body) return;
-
       window.addEventListener("scroll", scheduleUpdate, { passive: true });
       window.addEventListener("resize", scheduleUpdate);
       observer.observe(body);
+      observer.observe(header);
+      observer.observe(article);
       scheduleUpdate();
-    }
+    };
 
     syncViewport();
     viewport.addEventListener("change", syncViewport);
@@ -84,7 +105,7 @@ export default function ArticleTableOfContents({ bodyId }: { bodyId: string }) {
       stopTracking();
       viewport.removeEventListener("change", syncViewport);
     };
-  }, [bodyId]);
+  }, [bodyId, headerId]);
 
   useEffect(() => {
     const nav = list.current;
@@ -103,29 +124,34 @@ export default function ArticleTableOfContents({ bodyId }: { bodyId: string }) {
   const baseLevel = Math.min(...links.map(({ level }) => level));
 
   return (
-    <nav
-      ref={list}
-      aria-label="目次"
-      className="sticky top-8 max-h-[calc(100dvh-6rem)] overflow-y-auto"
+    <aside
+      className="absolute bottom-0 hidden w-56 pl-8 min-[1300px]:block"
+      style={position}
     >
-      <ul className="flex flex-col gap-1">
-        {links.map(({ id, label, level }) => (
-          <li
-            key={id}
-            style={{
-              paddingInlineStart: `${Math.min(level - baseLevel, 3) * 0.75}rem`,
-            }}
-          >
-            <a
-              href={`#${id}`}
-              aria-current={activeId === id ? "location" : undefined}
-              className="text-muted hover:text-heading aria-[current=location]:bg-surface-tinted aria-[current=location]:text-heading block rounded-md px-2 py-1.5 text-sm leading-snug wrap-anywhere focus-visible:outline-2 focus-visible:-outline-offset-2"
+      <nav
+        ref={list}
+        aria-label="目次"
+        className="sticky top-8 max-h-[calc(100dvh-6rem)] overflow-y-auto"
+      >
+        <ul className="flex flex-col gap-1">
+          {links.map(({ id, label, level }) => (
+            <li
+              key={id}
+              style={{
+                paddingInlineStart: `${Math.min(level - baseLevel, 3) * 0.75}rem`,
+              }}
             >
-              {label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+              <a
+                href={`#${id}`}
+                aria-current={activeId === id ? "location" : undefined}
+                className="text-muted hover:text-heading aria-[current=location]:bg-surface-tinted aria-[current=location]:text-heading block rounded-md px-2 py-1.5 text-sm leading-snug wrap-anywhere focus-visible:outline-2 focus-visible:-outline-offset-2"
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
   );
 }

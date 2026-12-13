@@ -33,9 +33,9 @@ export default async function HomePage() {
       </div>
       <section
         aria-labelledby="home-articles"
-        className="border-line bg-surface flex flex-col gap-8 rounded-3xl border px-6 pt-16 pb-8 sm:gap-6 sm:px-12 sm:pb-12"
+        className="border-line bg-surface flex flex-col gap-6 rounded-3xl border px-6 py-12 sm:gap-8 md:p-12"
       >
-        <div className="border-line flex flex-col gap-1 border-b pb-4 sm:pb-6">
+        <div className="border-line flex flex-col gap-2 border-b pb-4 sm:pb-6">
           <h2 id="home-articles" className="text-heading text-4xl font-black">
             <Link
               href="/articles"
@@ -46,7 +46,7 @@ export default async function HomePage() {
           </h2>
           <p className="text-muted text-sm">記事</p>
         </div>
-        <div className="flex flex-col gap-8 sm:gap-12">
+        <div className="flex flex-col gap-8 sm:gap-10">
           <ArticleCardGrid articles={articles} />
           <Button
             href="/articles"

@@ -33,7 +33,9 @@ thumbnail: "./images/thumbnail.webp"
 - 本文画像の `[]` 内は代替テキストです。画像パスの後に引用符で囲んだ説明を書くと、画像の下に表示されます。
 - PNG・JPEG・WebP・GIF・AVIFを配信します。Markdown、HTML、SVG、動画、PDFなどは現在の画像ルートから配信しません。
 - フォルダがない場合は404、Markdownが0個または複数の場合、公開記事の `title` が空か文字列以外の場合、`date` が文字列・YAMLの日付以外の場合は原稿エラーです。
-- Markdown内のHTMLや独自の動画埋め込み構文は追加していません。通常のリンクが使えます。
+- 本文には `<details>`・`<summary>`・`<kbd>` などの許可されたHTMLを書けます。表示時にスクリプト、インラインスタイル、イベント属性、危険なURLを除外します。
+- `<iframe>` は共有メニューなどの埋め込みコードを本文に貼り付けて使います。`width`・`height`・`allow`・`allowfullscreen`・`referrerpolicy` などは、記述した値で表示します。埋め込み先のサイトが iframe 表示を許可している必要があります。
+- HTTP または HTTPS の URL を段落に単独で貼ると、タイトル・ドメイン・OGP画像のリンクカードになります。YouTube の動画URLは本文幅のプレーヤーになります。
 
 ## 処理の役割
 

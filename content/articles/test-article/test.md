@@ -521,6 +521,27 @@ ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQR
 
 </details>
 
+### インラインHTML
+
+<p><strong>太字</strong>、<em>強調</em>、キーボード操作の <kbd>Enter</kbd>、ルビの <ruby>物理<rp>（</rp><rt>ぶつり</rt><rp>）</rp></ruby> を表示します。</p>
+
+### iframe
+
+<iframe width="560" height="315" src="https://www.youtube.com/embed/JuJQAXy_El4?si=AufEnQyUA7m1o0tA" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+https://www.youtube.com/watch?v=JuJQAXy_El4
+
+### CSSアニメーション
+
+<details>
+<summary>開いて青いバーのアニメーションを確認</summary>
+<span class="demo-css-animation" aria-hidden="true"></span>
+</details>
+
+### HTMLの許可リスト
+
+<p><span style="color: red">この文字は本文と同じ色で表示されます。</span></p>
+
 ## 19. 入れ子要素
 
 > 引用の中に **太字**、`コード`、[リンク](https://example.com/) を含めます。

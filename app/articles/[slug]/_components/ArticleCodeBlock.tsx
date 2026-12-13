@@ -67,7 +67,9 @@ export default function ArticleCodeBlock({
 
   return (
     <div className="group relative" onMouseLeave={resetCopyResult}>
-      <pre ref={codeBlock}>{children}</pre>
+      <pre ref={codeBlock} className="hljs">
+        {children}
+      </pre>
       <Button
         variant="unstyled"
         onClick={handleCopyClick}
