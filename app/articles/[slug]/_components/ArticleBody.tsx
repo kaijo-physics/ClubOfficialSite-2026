@@ -52,7 +52,7 @@ const markdownComponents: Components = {
     ),
   /* eslint-enable @next/next/no-img-element */
   a: ({ href, children }) => (
-    <a href={href} target="_blank" rel="noopener noreferrer">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="decoration-transparent hover:decoration-blue-500 focus-visible:decoration-heading active:decoration-heading  underline underline-offset-2 text-blue-500 ">
       {children}
     </a>
   ),
@@ -75,7 +75,7 @@ export default function ArticleBody({
   return (
     <div
       id={id}
-      className={`${styles.body} prose prose-h1:text-2xl prose-pre:p-0 prose-pre:bg-surface-dark prose-pre:rounded-md prose-pre:overflow-x-auto prose-pre:text-xs sm:prose-pre:text-sm prose-code:before:content-none prose-code:after:content-none prose-img:max-h-[400px] prose-img:mx-auto [&_:not(pre)>code]:bg-surface-tinted max-w-none wrap-break-word [&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-xs [&_:not(pre)>code]:font-normal [&_pre>code]:block [&_pre>code]:overflow-x-auto [&_pre>code]:p-4!`}
+      className={`${styles.body} prose prose-h1:text-2xl prose-pre:p-0 prose-pre:bg-surface-dark prose-pre:rounded-md prose-pre:overflow-x-auto prose-pre:text-xs sm:prose-pre:text-sm prose-code:before:content-none prose-code:after:content-none prose-img:max-h-[600px] prose-img:mx-auto [&_:not(pre)>code]:bg-surface-tinted max-w-none wrap-break-word [&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-xs [&_:not(pre)>code]:font-normal [&_pre>code]:block [&_pre>code]:overflow-x-auto [&_pre>code]:p-4!`}
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}

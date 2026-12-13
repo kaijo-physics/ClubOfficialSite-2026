@@ -23,6 +23,16 @@
   --tw-prose-td-borders: var(--color-line);
 }
 
+.body p :global(img) {
+  margin-block: 2em;
+  padding: 0;
+}
+
+.body > p:first-child > img:first-child,
+.body > p:first-child > span:first-child > img:first-child {
+  margin-block-start: 0;
+}
+
 .body :global(.hljs) {
   color: var(--tw-prose-pre-code);
   background-color: var(--color-surface-dark);

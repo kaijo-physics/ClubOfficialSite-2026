@@ -32,7 +32,7 @@ export default function HeaderMenu() {
   return (
     <details
       ref={menu}
-      className={`${styles.menu} group relative z-20 shrink-0`}
+      className={`${styles.menu} group relative z-20 shrink-0 select-none`}
       onKeyDown={(event) => {
         if (event.key === "Escape" && event.currentTarget.open) {
           event.currentTarget.open = false;
@@ -53,9 +53,9 @@ export default function HeaderMenu() {
       <nav
         id={menuId}
         aria-label="メインメニュー"
-        className={`${styles.panel} border-line bg-surface text-heading absolute -top-2 -right-2 w-max max-w-[calc(100vw-1rem)] rounded-3xl border px-5 pt-14 pb-5 shadow-xl sm:px-6 sm:pb-6`}
+        className={`${styles.panel} border-line bg-surface text-heading absolute -top-2 -right-2 flex w-max max-w-[calc(100vw-1rem)] flex-col gap-3 rounded-3xl border px-5 pt-14 pb-5 shadow-xl sm:px-6 sm:pb-6`}
       >
-        <ul className="text-left text-lg font-bold">
+        <ul>
           {SITE_LINKS.map(({ href, label }) => (
             <li key={href}>
               <Link
@@ -78,7 +78,7 @@ export default function HeaderMenu() {
         <div
           role="group"
           aria-label="SNS"
-          className="border-line mt-3 border-t pt-4"
+          className="border-line border-t pt-4"
         >
           <SocialLinks />
         </div>

@@ -1,5 +1,6 @@
 ---
 title: "プロジェクションマッピング班部誌2"
+thumbnail: "./motion_capture.png"
 ---
 
 プロジェクションマッピング班の作品のもう一つは、UnityとRealSenseを用いたリアルタイムモーションキャプチャ作品です。
