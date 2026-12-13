@@ -28,6 +28,10 @@
   background-color: var(--color-surface-dark);
 }
 
+.body [data-article-heading] {
+  scroll-margin-top: 6rem;
+}
+
 .body :global(.katex-display),
 .body :not(:global(.katex-display)) > :global(.katex) {
   max-width: 100%;

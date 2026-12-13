@@ -12,7 +12,7 @@ export default async function HomePage() {
 
   return (
     <Container className="flex flex-col gap-20 sm:gap-24">
-      <div className="grid gap-6 md:gap-12 md:grid-cols-2 md:items-center">
+      <div className="grid gap-6 md:grid-cols-2 md:items-center md:gap-12">
         <div className="bg-surface-dark aspect-[4/3] w-full rounded-3xl"></div>
         <div className="flex min-w-0 flex-col gap-4 px-2 md:px-0">
           <h1 className="text-heading text-[2.8rem] leading-[1.3] font-black sm:text-5xl">
@@ -23,17 +23,17 @@ export default async function HomePage() {
           <p className="text-body leading-relaxed">
             海城中高物理部では、電子工作やプログラミング、ゲーム制作など、技術系の活動を幅広く行っています。
           </p>
-          <Button href="/articles/about" variant="secondary" className="mt-2">
-            もっと見る
+          <Button href="/articles/about" variant="primary" className="mt-2">
+            物理部について
             <ArrowRight size={16} aria-hidden="true" />
           </Button>
         </div>
       </div>
       <section
         aria-labelledby="home-articles"
-        className="border-line bg-surface flex flex-col gap-10 rounded-3xl border px-6 py-14 sm:gap-12 sm:px-12 sm:py-16"
+        className="border-line bg-surface flex flex-col gap-8 rounded-3xl border px-6 pt-16 pb-12 sm:gap-6 sm:px-12"
       >
-        <div className="flex flex-col gap-1">
+        <div className="border-line flex flex-col gap-1 border-b pb-4 sm:pb-6">
           <h2 id="home-articles" className="text-heading text-4xl font-black">
             <Link
               href="/articles"
@@ -45,7 +45,11 @@ export default async function HomePage() {
           <p className="text-muted text-sm">記事</p>
         </div>
         <ArticleCardGrid articles={articles} />
-        <Button href="/articles" className="self-center">
+        <Button
+          href="/articles"
+          variant="secondary"
+          className="justify-center self-center max-sm:w-full sm:min-h-14 sm:min-w-64 sm:text-base"
+        >
           記事一覧
           <ArrowRight size={16} aria-hidden="true" />
         </Button>

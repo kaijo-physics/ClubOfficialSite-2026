@@ -11,10 +11,10 @@ const previewStyles = {
     text: "",
     heading: "h3",
   },
-  row: {
-    link: "flex min-w-0 items-center gap-4 rounded-md py-6 focus-visible:outline-2 focus-visible:outline-offset-4 sm:gap-6 sm:py-8",
-    thumbnail: "bg-surface-tinted w-1/3 shrink-0 sm:w-48",
-    text: "min-w-0 flex-1",
+  archive: {
+    link: "flex min-w-0 items-center gap-4 rounded-md py-6 focus-visible:outline-2 focus-visible:outline-offset-4 sm:h-full sm:flex-col sm:items-stretch sm:py-0",
+    thumbnail: "bg-surface-tinted w-1/3 shrink-0 sm:w-full",
+    text: "min-w-0 max-sm:flex-1",
     heading: "h2",
   },
 } as const;

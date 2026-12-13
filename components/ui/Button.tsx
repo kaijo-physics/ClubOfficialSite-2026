@@ -8,7 +8,7 @@ export const iconButtonClassName =
   "border-line bg-surface hover:border-line-strong inline-flex size-11 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2";
 
 const variants = {
-  primary: `${pill} bg-heading text-surface hover:bg-body`,
+  primary: `${pill} bg-black text-white hover:bg-body`,
   secondary: `${pill} border border-line bg-surface text-body hover:bg-surface-muted`,
   icon: iconButtonClassName,
   unstyled: "",

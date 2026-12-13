@@ -1,11 +1,11 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef } from "react";
 import SocialLinks from "./SocialLinks";
 import { iconButtonClassName } from "@/components/ui/Button";
-import { SITE_LINKS, siteNavLinkClassName } from "./navigation";
+import { SITE_LINKS } from "./navigation";
 import styles from "./HeaderMenu.module.css";
 
 export default function HeaderMenu() {
@@ -42,7 +42,7 @@ export default function HeaderMenu() {
     >
       <summary
         ref={toggle}
-        className={`${iconButtonClassName} text-heading relative z-10 cursor-pointer touch-manipulation list-none [&::-webkit-details-marker]:hidden`}
+        className={`${iconButtonClassName} text-heading group-open:bg-surface-muted relative z-10 cursor-pointer touch-manipulation list-none [&::-webkit-details-marker]:hidden`}
         aria-label="メニュー"
         aria-controls={menuId}
       >
@@ -53,19 +53,24 @@ export default function HeaderMenu() {
       <nav
         id={menuId}
         aria-label="メインメニュー"
-        className={`${styles.dark} ${styles.panel} border-line bg-surface text-heading absolute -top-2 right-0 w-max max-w-[calc(100vw-1rem)] rounded-3xl border p-6 sm:-right-2 sm:px-12 sm:py-16`}
+        className={`${styles.panel} border-line bg-surface text-heading absolute -top-2 -right-2 w-max max-w-[calc(100vw-1rem)] rounded-3xl border px-5 pt-14 pb-5 shadow-xl sm:px-6 sm:pb-6`}
       >
-        <ul className="flex flex-col items-start gap-4 text-left text-2xl font-bold sm:text-3xl">
-          {SITE_LINKS.map(({ href, menuLabel }) => (
-            <li key={href} className="first:pr-12">
+        <ul className="text-left text-lg font-bold">
+          {SITE_LINKS.map(({ href, label }) => (
+            <li key={href}>
               <Link
                 href={href}
                 onNavigate={() => {
                   if (menu.current) menu.current.open = false;
                 }}
-                className={siteNavLinkClassName}
+                className="hover:bg-surface-muted flex items-center justify-between gap-6 rounded-lg px-3 py-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
               >
-                {menuLabel}
+                {label}
+                <ArrowUpRight
+                  className="text-muted shrink-0"
+                  size={16}
+                  aria-hidden="true"
+                />
               </Link>
             </li>
           ))}
@@ -73,7 +78,7 @@ export default function HeaderMenu() {
         <div
           role="group"
           aria-label="SNS"
-          className="border-line mt-6 border-t pt-6"
+          className="border-line mt-3 border-t pt-4"
         >
           <SocialLinks />
         </div>

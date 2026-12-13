@@ -1,3 +1,4 @@
+import type { Root, RootContent } from "hast";
 import ReactMarkdown, {
   defaultUrlTransform,
   type Components,
@@ -11,6 +12,29 @@ import ArticleCodeBlock from "./ArticleCodeBlock";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github-dark.css";
 import styles from "./ArticleBody.module.css";
+
+function rehypeArticleHeadings() {
+  return (tree: Root) => {
+    let section = 0;
+
+    function addHeadingIds(node: Root | RootContent) {
+      if (node.type === "element") {
+        if ("dataFootnotes" in node.properties) return;
+
+        if (/^h[1-6]$/.test(node.tagName)) {
+          node.properties.id = `article-section-${++section}`;
+          node.properties.dataArticleHeading = true;
+        }
+      }
+
+      if ("children" in node) {
+        node.children.forEach(addHeadingIds);
+      }
+    }
+
+    addHeadingIds(tree);
+  };
+}
 
 const markdownComponents: Components = {
   pre: ({ children }) => <ArticleCodeBlock>{children}</ArticleCodeBlock>,
@@ -40,19 +64,22 @@ const markdownComponents: Components = {
 };
 
 export default function ArticleBody({
+  id,
   slug,
   content,
 }: {
+  id: string;
   slug: string;
   content: string;
 }) {
   return (
     <div
+      id={id}
       className={`${styles.body} prose prose-h1:text-2xl prose-pre:p-0 prose-pre:bg-surface-dark prose-pre:rounded-md prose-pre:overflow-x-auto prose-pre:text-xs sm:prose-pre:text-sm prose-code:before:content-none prose-code:after:content-none prose-img:max-h-[400px] prose-img:mx-auto [&_:not(pre)>code]:bg-surface-tinted max-w-none wrap-break-word [&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-xs [&_:not(pre)>code]:font-normal [&_pre>code]:block [&_pre>code]:overflow-x-auto [&_pre>code]:p-4!`}
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeHighlight, rehypeKatex]}
+        rehypePlugins={[rehypeHighlight, rehypeKatex, rehypeArticleHeadings]}
         components={markdownComponents}
         urlTransform={(url, key, node) => {
           if (node.tagName === "img" && key === "src") {
