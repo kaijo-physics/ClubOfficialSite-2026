@@ -7,7 +7,10 @@
     "build": "node scripts/copy-article-images.mjs && next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "new": "node scripts/new-article.mjs"
+    "new": "node scripts/new-article.mjs",
+    "check:articles": "node scripts/check-articles.mjs",
+    "predev": "npm run check:articles",
+    "prebuild": "npm run check:articles"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
