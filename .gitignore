@@ -16,6 +16,9 @@
 # next.js
 /.next/
 /out/
+/public/article-assets/
+/.article-images-*/
+/.article-image-record.json*
 
 # production
 /build
