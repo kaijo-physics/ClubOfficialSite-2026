@@ -4,7 +4,7 @@ import { LuArrowLeft as ArrowLeft } from "react-icons/lu";
 
 import ArticleDate from "@/components/articles/ArticleDate";
 import Button from "@/components/ui/Button";
-import { getPublishedArticle } from "@/lib/articles/repository";
+import { getArticle } from "@/lib/articles/article-files";
 
 import ArticleBody from "./_components/ArticleBody";
 import TableOfContents from "./_components/TableOfContents";
@@ -12,7 +12,7 @@ import TableOfContents from "./_components/TableOfContents";
 const ARTICLE_BODY_ID = "article-body";
 const ARTICLE_HEADER_ID = "article-header";
 const getPageArticle = cache(async (slug: string) => {
-  const article = await getPublishedArticle(slug);
+  const article = await getArticle(slug);
   if (!article) {
     notFound();
   }
@@ -33,6 +33,7 @@ export default async function ArticlePage({
           className="border-line text-heading flex flex-col gap-2 border-b pb-4"
         >
           <ArticleDate
+            draft={article.draft}
             date={article.date}
             className="text-sm"
           />

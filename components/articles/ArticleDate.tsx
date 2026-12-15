@@ -1,9 +1,23 @@
-export default function ArticleDate({ date, className = '' }: { date?: string; className?: string }) {
-  if (!date) return null;
+type ArticleDateProps = {
+  date?: string;
+  draft: boolean;
+  className?: string;
+};
 
+export default function ArticleDate({
+  date,
+  draft,
+  className = "",
+}: ArticleDateProps) {
+  if (!date && !draft) return null;
   return (
-    <time dateTime={date} className={`text-muted ${className || ''}`}>
-      {date.replaceAll("-", "/")}
-    </time>
+    <div className={`text-muted flex items-center gap-2 ${className}`}>
+      {date && <time dateTime={date}>{date.replaceAll("-", "/")}</time>}
+      {draft && (
+        <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">
+          下書き
+        </span>
+      )}
+    </div>
   );
 }

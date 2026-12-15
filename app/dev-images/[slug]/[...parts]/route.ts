@@ -33,7 +33,7 @@ export async function GET(
     }
     if (
       !(await fs.stat(file)).isFile() ||
-      !(await readArticle(slug))
+      !(await readArticle(slug, { includeDrafts: true }))
     ) {
       return new Response(null, { status: 404 });
     }

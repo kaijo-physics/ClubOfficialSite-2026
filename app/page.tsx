@@ -9,14 +9,14 @@ import ArticleList, {
 } from "@/components/articles/ArticleList";
 import Button from "@/components/ui/Button";
 import PageContainer from "@/components/ui/PageContainer";
-import { listPublishedArticles } from "@/lib/articles/repository";
+import { listArticles } from "@/lib/articles/article-files";
 import { ABOUT_URL, ARTICLE_LIST_URL } from "@/lib/articles/urls";
 import heroImage from "@/public/hero.jpg";
 
 const HOME_ARTICLE_COUNT = 6;
 
 export default async function HomePage() {
-  const articles = (await listPublishedArticles()).slice(0, HOME_ARTICLE_COUNT);
+  const articles = (await listArticles()).slice(0, HOME_ARTICLE_COUNT);
 
   return (
     <PageContainer className="flex flex-col gap-20 sm:gap-24">

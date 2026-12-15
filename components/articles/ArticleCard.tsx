@@ -31,6 +31,7 @@ export default function ArticleCard({
         className={`flex flex-col gap-1 ${compactOnMobile ? "min-w-0 flex-1 sm:flex-initial" : ""}`}
       >
         <ArticleDate
+          draft={article.draft}
           date={article.date}
           className="text-xs"
         />
