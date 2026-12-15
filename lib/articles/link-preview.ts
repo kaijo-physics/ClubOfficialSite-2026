@@ -1,15 +1,16 @@
 import "server-only";
 
 import { Resolver } from "node:dns/promises";
-import { request as httpRequest } from "node:http";
+import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { BlockList, isIP } from "node:net";
+
 import { unstable_cache } from "next/cache";
 import { parse } from "parse5";
 
-const resolver = new Resolver({ timeout: 1200, tries: 1 });
-const nonPublicAddresses = new BlockList();
-for (const [address, prefix] of [
+const dnsResolver = new Resolver({ timeout: 1200, tries: 1 });
+const blockedIpAddresses = new BlockList();
+for (const [ipAddress, prefixLength] of [
   ["0.0.0.0", 8],
   ["10.0.0.0", 8],
   ["100.64.0.0", 10],
@@ -25,19 +26,19 @@ for (const [address, prefix] of [
   ["203.0.113.0", 24],
   ["224.0.0.0", 3],
 ] as const) {
-  nonPublicAddresses.addSubnet(address, prefix);
+  blockedIpAddresses.addSubnet(ipAddress, prefixLength);
 }
-nonPublicAddresses.addAddress("168.63.129.16");
+blockedIpAddresses.addAddress("168.63.129.16");
 
-const maxHtmlBytes = 256 * 1024;
-const redirectStatuses = new Set([301, 302, 303, 307, 308]);
+const MAX_HTML_BYTES = 256 * 1024;
+const REDIRECT_CODES = new Set([301, 302, 303, 307, 308]);
 
 type LinkPreview = {
   title?: string;
   image?: string;
 };
 
-async function resolvePublicAddress(url: URL) {
+async function findPublicIp(url: URL) {
   if (
     !["http:", "https:"].includes(url.protocol) ||
     url.username ||
@@ -49,57 +50,64 @@ async function resolvePublicAddress(url: URL) {
     return;
   }
 
-  const addresses = await resolver.resolve4(url.hostname);
-  return addresses.find((address) => !nonPublicAddresses.check(address));
+  const ipAddresses = await dnsResolver.resolve4(url.hostname);
+  return ipAddresses.find((ipAddress) => !blockedIpAddresses.check(ipAddress));
 }
 
 async function readPage(
   url: URL,
   redirectsLeft = 2,
 ): Promise<{ html: string; url: URL } | undefined> {
-  const address = await resolvePublicAddress(url);
-  if (!address) return;
+  const ipAddress = await findPublicIp(url);
+  if (!ipAddress) {
+    return;
+  }
 
-  // Pin the connection to the vetted DNS result, including on every redirect.
-  const request = url.protocol === "https:" ? httpsRequest : httpRequest;
-  const response = await new Promise<import("node:http").IncomingMessage>(
-    (resolve, reject) => {
-      request(
-        url,
-        {
-          family: 4,
-          agent: false,
-          signal: AbortSignal.timeout(3000),
-          lookup: (_hostname, _options, callback) => callback(null, address, 4),
-          headers: { Accept: "text/html, application/xhtml+xml" },
-        },
-        resolve,
-      )
-        .on("error", reject)
-        .end();
-    },
-  );
-
-  const status = response.statusCode ?? 0;
-  if (redirectStatuses.has(status)) {
-    const location = response.headers.location;
+  const response = await requestPage(url, ipAddress);
+  const statusCode = response.statusCode ?? 0;
+  if (REDIRECT_CODES.has(statusCode)) {
+    const redirectUrl = response.headers.location;
     response.destroy();
-    if (location && redirectsLeft > 0) {
-      return readPage(new URL(location, url), redirectsLeft - 1);
+    if (redirectUrl && redirectsLeft > 0) {
+      return readPage(new URL(redirectUrl, url), redirectsLeft - 1);
     }
     return;
   }
 
   const contentType = response.headers["content-type"] ?? "";
   if (
-    status < 200 ||
-    status >= 300 ||
+    statusCode < 200 ||
+    statusCode >= 300 ||
     !/^(text\/html|application\/xhtml\+xml)(?:\s*;|$)/i.test(contentType)
   ) {
     response.destroy();
     return;
   }
 
+  return { html: await readPageHead(response, contentType), url };
+}
+
+function requestPage(url: URL, ipAddress: string) {
+  // リダイレクト先も毎回検証し、確認済みの IP に接続する。
+  const request = url.protocol === "https:" ? httpsRequest : httpRequest;
+  return new Promise<IncomingMessage>((resolve, reject) => {
+    request(
+      url,
+      {
+        family: 4,
+        agent: false,
+        signal: AbortSignal.timeout(3000),
+        lookup: (_hostname, _options, callback) => callback(null, ipAddress, 4),
+        headers: { Accept: "text/html, application/xhtml+xml" },
+      },
+      resolve,
+    )
+      .on("error", reject)
+      .end();
+  });
+}
+
+async function readPageHead(response: IncomingMessage, contentType: string) {
   const charset = /charset\s*=\s*["']?([\w-]+)/i.exec(contentType)?.[1];
   let decoder: TextDecoder;
   try {
@@ -109,27 +117,35 @@ async function readPage(
   }
 
   let html = "";
-  let remaining = maxHtmlBytes;
+  let bytesLeft = MAX_HTML_BYTES;
   for await (const chunk of response as AsyncIterable<Buffer>) {
-    html += decoder.decode(chunk.subarray(0, remaining), { stream: true });
-    remaining -= chunk.byteLength;
-    if (remaining <= 0 || /<\/head\s*>/i.test(html)) break;
+    html += decoder.decode(chunk.subarray(0, bytesLeft), { stream: true });
+    bytesLeft -= chunk.byteLength;
+    if (bytesLeft <= 0 || /<\/head\s*>/i.test(html)) {
+      break;
+    }
   }
-  return { html: html + decoder.decode(), url };
+  return html + decoder.decode();
 }
 
-function readLinkMetadata(html: string, url: URL): LinkPreview {
+function readPageTitleAndImage(html: string, url: URL): LinkPreview {
   const document = parse(html);
   const page = document.childNodes.find((node) => node.nodeName === "html");
-  if (!page || !("childNodes" in page)) return {};
+  if (!page || !("childNodes" in page)) {
+    return {};
+  }
 
   const head = page.childNodes.find((node) => node.nodeName === "head");
-  if (!head || !("childNodes" in head)) return {};
+  if (!head || !("childNodes" in head)) {
+    return {};
+  }
 
-  const meta = new Map<string, string>();
+  const metaTags = new Map<string, string>();
   let title: string | undefined;
   for (const node of head.childNodes) {
-    if (!("tagName" in node)) continue;
+    if (!("tagName" in node)) {
+      continue;
+    }
 
     if (node.tagName === "meta") {
       const key = node.attrs
@@ -138,7 +154,9 @@ function readLinkMetadata(html: string, url: URL): LinkPreview {
       const value = node.attrs
         .find(({ name }) => name === "content")
         ?.value.trim();
-      if (key && value && !meta.has(key)) meta.set(key, value);
+      if (key && value && !metaTags.has(key)) {
+        metaTags.set(key, value);
+      }
     } else if (node.tagName === "title") {
       title = node.childNodes
         .map((child) => ("value" in child ? child.value : ""))
@@ -147,50 +165,60 @@ function readLinkMetadata(html: string, url: URL): LinkPreview {
     }
   }
 
-  const image = [
-    meta.get("og:image:secure_url"),
-    meta.get("og:image"),
-    meta.get("og:image:url"),
-    meta.get("twitter:image"),
-  ]
-    .flatMap((value) =>
-      value && URL.canParse(value, url) ? [new URL(value, url)] : [],
-    )
-    .find(
-      (candidate) =>
-        candidate.protocol === "https:" &&
-        !candidate.username &&
-        !candidate.password &&
-        !candidate.port,
-    );
-
+  const previewTitle =
+    metaTags.get("og:title") || metaTags.get("twitter:title") || title;
   return {
-    title: (meta.get("og:title") || meta.get("twitter:title") || title)?.slice(
-      0,
-      200,
-    ),
-    image: image?.href,
+    title: previewTitle?.slice(0, 200),
+    image: findPreviewImage(metaTags, url),
   };
+}
+
+function findPreviewImage(metaTags: Map<string, string>, url: URL) {
+  const imageTags = [
+    "og:image:secure_url",
+    "og:image",
+    "og:image:url",
+    "twitter:image",
+  ];
+  for (const key of imageTags) {
+    const value = metaTags.get(key);
+    if (!value || !URL.canParse(value, url)) {
+      continue;
+    }
+
+    const image = new URL(value, url);
+    if (
+      image.protocol !== "https:" ||
+      image.username ||
+      image.password ||
+      image.port
+    ) {
+      continue;
+    }
+    return image.href;
+  }
 }
 
 export const getLinkPreview = unstable_cache(
   async (href: string): Promise<LinkPreview> => {
     try {
       const page = await readPage(new URL(href));
-      if (!page) return {};
-
-      const preview = readLinkMetadata(page.html, page.url);
-      if (preview.image) {
-        const imageUrl = new URL(preview.image);
-        const sameHost = imageUrl.hostname === page.url.hostname;
-        if (
-          !sameHost &&
-          !(await resolvePublicAddress(imageUrl).catch(() => undefined))
-        ) {
-          return { title: preview.title };
-        }
+      if (!page) {
+        return {};
       }
-      return preview;
+
+      const preview = readPageTitleAndImage(page.html, page.url);
+      if (!preview.image) {
+        return preview;
+      }
+
+      const imageUrl = new URL(preview.image);
+      if (imageUrl.hostname === page.url.hostname) {
+        return preview;
+      }
+
+      const ipAddress = await findPublicIp(imageUrl).catch(() => undefined);
+      return ipAddress ? preview : { title: preview.title };
     } catch {
       return {};
     }
