@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "node scripts/copy-article-images.mjs && next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "new": "node scripts/new-article.mjs"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
