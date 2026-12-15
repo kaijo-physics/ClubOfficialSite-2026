@@ -3,6 +3,15 @@ import ArticleList, {
 } from "@/components/articles/ArticleList";
 import { listArticles } from "@/lib/articles/article-files";
 
+import { ARTICLE_LIST_URL } from "@/lib/articles/urls";
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata = pageMetadata(
+  ARTICLE_LIST_URL,
+  "記事一覧",
+  "海城中高物理部の活動記録や作品紹介を新しい順に掲載しています。",
+);
+
 export default async function ArticleListPage() {
   const articles = await listArticles();
 

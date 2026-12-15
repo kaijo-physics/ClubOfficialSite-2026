@@ -4,6 +4,8 @@ import { IBM_Plex_Sans_JP, IBM_Plex_Mono } from "next/font/google";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 
+import { SITE_URL } from "@/lib/metadata";
+
 import "./globals.css";
 
 const ibmPlexSansJP = IBM_Plex_Sans_JP({
@@ -17,6 +19,10 @@ const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-ibm-plex-mono",
   subsets: ["latin"],
 });
+
+export const metadata: Metadata = {
+  metadataBase: SITE_URL,
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

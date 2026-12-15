@@ -13,6 +13,14 @@ import { listArticles } from "@/lib/articles/article-files";
 import { ABOUT_URL, ARTICLE_LIST_URL } from "@/lib/articles/urls";
 import heroImage from "@/public/hero.jpg";
 
+import { pageMetadata, SITE_NAME } from "@/lib/metadata";
+
+export const metadata = pageMetadata(
+  "/",
+  SITE_NAME,
+  "海城中高物理部の公式サイトです。電子工作やプログラミング、ゲーム制作などの活動や、海城祭で展示した作品を紹介します。",
+);
+
 const HOME_ARTICLE_COUNT = 6;
 
 export default async function HomePage() {

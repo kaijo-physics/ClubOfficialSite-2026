@@ -5,6 +5,9 @@ import { LuArrowLeft as ArrowLeft } from "react-icons/lu";
 import ArticleDate from "@/components/articles/ArticleDate";
 import Button from "@/components/ui/Button";
 import { getArticle } from "@/lib/articles/article-files";
+import { getDescription } from "@/lib/articles/markdown.mjs";
+import { pageMetadata, SITE_NAME } from "@/lib/metadata";
+import { ARTICLE_LIST_URL, getArticleUrl } from "@/lib/articles/urls";
 
 import ArticleBody from "./_components/ArticleBody";
 import TableOfContents from "./_components/TableOfContents";
@@ -18,6 +21,25 @@ const getPageArticle = cache(async (slug: string) => {
   }
   return article;
 });
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/articles/[slug]">) {
+  const { slug } = await params;
+  const article = await getPageArticle(slug);
+  if (article.draft) {
+    return {
+      title: `【下書き】${article.title}`,
+      robots: { index: false, follow: false },
+    };
+  }
+  return pageMetadata(
+    getArticleUrl(slug),
+    article.title,
+    getDescription(article.content) || `${SITE_NAME}の記事「${article.title}」`,
+    article.thumbnailUrl,
+  );
+}
 
 export default async function ArticlePage({
   params,
