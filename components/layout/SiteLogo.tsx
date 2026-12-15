@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+
 import icon from "@/public/物理部ロゴ.svg";
 
-export default function SiteBrand() {
+export default function SiteLogo() {
   return (
     <Link
       href="/"

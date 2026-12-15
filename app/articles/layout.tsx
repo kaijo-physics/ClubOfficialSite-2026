@@ -1,5 +1,5 @@
-import Container from "@/components/ui/Container";
+import PageContainer from "@/components/ui/PageContainer";
 
 export default function ArticlesLayout({ children }: LayoutProps<"/articles">) {
-  return <Container>{children}</Container>;
+  return <PageContainer>{children}</PageContainer>;
 }

@@ -1,14 +1,15 @@
-import Container from "@/components/ui/Container";
+import PageContainer from "@/components/ui/PageContainer";
+
 import HeaderMenu from "./HeaderMenu";
-import SiteBrand from "./SiteBrand";
+import SiteLogo from "./SiteLogo";
 
 export default function SiteHeader() {
   return (
     <header>
-      <Container className="flex items-center justify-between gap-4 py-4 sm:py-8">
-        <SiteBrand />
+      <PageContainer className="flex items-center justify-between gap-4 py-4 sm:py-8">
+        <SiteLogo />
         <HeaderMenu />
-      </Container>
+      </PageContainer>
     </header>
   );
 }

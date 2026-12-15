@@ -1,10 +1,34 @@
 import { Suspense } from "react";
+
 import { getLinkPreview } from "@/lib/articles/link-preview";
 
+export default function LinkPreview({ url }: { url: URL }) {
+  const videoId = getYouTubeVideoId(url);
+  if (videoId) {
+    return (
+      <iframe
+        src={`https://www.youtube.com/embed/${videoId}`}
+        title="YouTube 動画"
+        className="not-prose my-6 block aspect-video min-h-50 w-full max-w-full"
+        loading="lazy"
+        allow="encrypted-media; picture-in-picture"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+      />
+    );
+  }
+
+  return (
+    <Suspense fallback={<LinkCard url={url} />}>
+      <LinkCardWithPreview url={url} />
+    </Suspense>
+  );
+}
+
 function getYouTubeVideoId(url: URL): string | undefined {
-  let id: string | null | undefined;
+  let videoId: string | null | undefined;
   if (url.hostname === "youtu.be") {
-    id = url.pathname.slice(1);
+    videoId = url.pathname.slice(1);
   } else if (
     [
       "youtube.com",
@@ -13,13 +37,13 @@ function getYouTubeVideoId(url: URL): string | undefined {
       "www.youtube-nocookie.com",
     ].includes(url.hostname)
   ) {
-    id =
+    videoId =
       url.pathname === "/watch"
         ? url.searchParams.get("v")
         : /^\/(?:shorts|live|embed)\/([\w-]+)\/?$/.exec(url.pathname)?.[1];
   }
 
-  return id && /^[\w-]{11}$/.test(id) ? id : undefined;
+  return videoId && /^[\w-]{11}$/.test(videoId) ? videoId : undefined;
 }
 
 function LinkCard({
@@ -51,7 +75,7 @@ function LinkCard({
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="h-full w-auto shrink-0 object-cover border-l border-line"
+          className="border-line h-full w-auto shrink-0 border-l object-cover"
         />
       )}
     </a>
@@ -61,27 +85,4 @@ function LinkCard({
 async function LinkCardWithPreview({ url }: { url: URL }) {
   const { title, image } = await getLinkPreview(url.href.split("#")[0]);
   return <LinkCard url={url} title={title} image={image} />;
-}
-
-export default function ArticleLinkEmbed({ url }: { url: URL }) {
-  const videoId = getYouTubeVideoId(url);
-  if (videoId) {
-    return (
-      <iframe
-        src={`https://www.youtube.com/embed/${videoId}`}
-        title="YouTube 動画"
-        className="not-prose my-6 block aspect-video min-h-50 w-full max-w-full"
-        loading="lazy"
-        allow="encrypted-media; picture-in-picture"
-        referrerPolicy="strict-origin-when-cross-origin"
-        allowFullScreen
-      />
-    );
-  }
-
-  return (
-    <Suspense fallback={<LinkCard url={url} />}>
-      <LinkCardWithPreview url={url} />
-    </Suspense>
-  );
 }

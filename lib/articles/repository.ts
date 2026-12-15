@@ -3,7 +3,7 @@ import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
-import { resolveArticleImageUrl } from "./urls";
+import { getArticleImageUrl } from "./urls";
 import type { Article, ArticleSummary } from "./types";
 
 const ARTICLES_DIR = path.join(process.cwd(), "content", "articles");
@@ -56,7 +56,7 @@ export async function getPublishedArticle(
     slug,
     title,
     date: normalizeArticleDate(slug, date),
-    thumbnailUrl: resolveArticleImageUrl(slug, thumbnail),
+    thumbnailUrl: getArticleImageUrl(slug, thumbnail),
     content,
   };
 }

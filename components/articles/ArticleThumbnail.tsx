@@ -4,9 +4,9 @@ import Image from "next/image";
 import { useState } from "react";
 
 export default function ArticleThumbnail({ src }: { src?: string }) {
-  const [failedSrc, setFailedSrc] = useState<string>();
+  const [failedImageUrl, setFailedImageUrl] = useState<string>();
 
-  if (!src || src === failedSrc) {
+  if (!src || src === failedImageUrl) {
     return (
       <div className="bg-surface-tinted text-muted flex w-full items-center justify-center self-stretch rounded-md text-center text-xs">
         No Image
@@ -22,7 +22,7 @@ export default function ArticleThumbnail({ src }: { src?: string }) {
       height={300}
       loading="lazy"
       className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
-      onError={() => setFailedSrc(src)}
+      onError={() => setFailedImageUrl(src)}
     />
   );
 }

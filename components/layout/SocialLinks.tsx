@@ -1,5 +1,6 @@
 import Button from "@/components/ui/Button";
-import { SOCIAL_LINKS } from "./navigation";
+
+import { SOCIAL_LINKS } from "./links";
 
 export default function SocialLinks() {
   return (

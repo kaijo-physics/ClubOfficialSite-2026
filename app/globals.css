@@ -13,3 +13,30 @@
   --color-line: var(--color-mist-200);
   --color-line-strong: var(--color-mist-400);
 }
+
+@theme {
+  --animate-header-menu: header-menu-expand 480ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes header-menu-expand {
+    from {
+      clip-path: inset(
+        0 0 max(0px, 100% - 3.75rem) max(0px, 100% - 3.75rem) round
+          var(--radius-3xl)
+      );
+    }
+
+    to {
+      clip-path: inset(-2rem round var(--radius-3xl));
+    }
+  }
+}
+
+@utility bg-grid {
+  --grid-line: color-mix(in oklab, var(--color-line-strong) 9%, transparent);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 50px 50px;
+  background-position: center top;
+  background-attachment: fixed;
+}

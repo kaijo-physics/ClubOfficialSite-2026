@@ -1,0 +1,128 @@
+.article-body {
+  --tw-prose-body: var(--color-body);
+  --tw-prose-headings: var(--color-heading);
+  --tw-prose-lead: var(--color-muted);
+  --tw-prose-links: var(--color-heading);
+  --tw-prose-bold: var(--color-heading);
+  --tw-prose-counters: var(--color-muted);
+  --tw-prose-bullets: var(--color-line-strong);
+  --tw-prose-hr: var(--color-line);
+  --tw-prose-quotes: var(--color-heading);
+  --tw-prose-quote-borders: var(--color-line);
+  --tw-prose-captions: var(--color-muted);
+  --tw-prose-kbd: var(--color-heading);
+  --tw-prose-kbd-shadows: color-mix(
+    in oklab,
+    var(--color-heading) 10%,
+    transparent
+  );
+  --tw-prose-code: var(--color-heading);
+  --tw-prose-th-borders: var(--color-line-strong);
+  --tw-prose-td-borders: var(--color-line);
+}
+
+.article-body h1 {
+  font-size: var(--text-2xl, 1.5rem);
+  line-height: var(--text-2xl--line-height, calc(2 / 1.5));
+}
+
+.article-body pre {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  padding: 0;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
+@media (width >= 40rem) {
+  .article-body pre {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+}
+
+.article-body code::before,
+.article-body code::after {
+  content: none;
+}
+
+.article-body :not(pre) > code {
+  border-radius: var(--radius-sm, 0.25rem);
+  background-color: var(--color-surface-tinted);
+  padding: 0.125rem 0.375rem;
+  font-family: var(--font-mono, var(--default-mono-font-family, monospace));
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 400;
+}
+
+.article-body pre > code {
+  display: block;
+  overflow-x: auto;
+  /* ハイライトテーマが指定する余白を上書きする。 */
+  padding: 1rem !important;
+}
+
+.article-body img:not(:where(.not-prose *)) {
+  max-height: 600px;
+  margin-inline: auto;
+  border-radius: var(--radius-md);
+}
+
+.article-body p img {
+  margin-block: 2em;
+  padding: 0;
+}
+
+/* タイトル下の間隔は記事レイアウトの gap で揃える。 */
+.article-body > :first-child,
+.article-body > div:first-child > :is(pre, table):first-child,
+.article-body > p[data-starts-with-image]:first-child > img:first-child,
+.article-body > p[data-starts-with-image]:first-child > span:first-child > img {
+  margin-block-start: 0;
+}
+
+.article-body [data-article-heading] {
+  scroll-margin-top: 6rem;
+}
+
+.article-body .demo-css-animation {
+  display: block;
+  width: min(100%, 10rem);
+  height: 0.5rem;
+  margin-block: 0.75rem;
+  border-radius: 9999px;
+  background-color: var(--color-blue-500);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .article-body details[open] .demo-css-animation {
+    animation: article-demo-expand 600ms ease-out both;
+  }
+}
+
+@keyframes article-demo-expand {
+  from {
+    opacity: 0.3;
+    transform: scaleX(0.15);
+  }
+}
+
+.article-body .katex-display,
+.article-body :not(.katex-display) > .katex {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* 長い数式も左端から読めるよう、スクロール領域の中で幅を確保する。 */
+.article-body .katex-display > .katex {
+  width: max-content;
+  min-width: 100%;
+}
+
+.article-body :not(.katex-display) > .katex {
+  display: inline-block;
+  vertical-align: middle;
+}
