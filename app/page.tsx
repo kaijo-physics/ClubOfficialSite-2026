@@ -14,15 +14,15 @@ const HOME_ARTICLE_COUNT = 6;
 
 export default async function HomePage() {
   const articles = await listArticles();
-  const images = new Map<string, HeroSlide>();
+  const images: HeroSlide[] = [];
   for (const { draft, thumbnailUrl, slug, title } of articles) {
-    if (draft || !thumbnailUrl || images.has(thumbnailUrl)) continue;
-    images.set(thumbnailUrl, { src: thumbnailUrl, slug, title });
+    if (draft || !thumbnailUrl) continue;
+    images.push({ src: thumbnailUrl, slug, title });
   }
 
   return (
     <PageContainer className="flex flex-col gap-20 sm:gap-24">
-      <ClubIntro images={[...images.values()]} />
+      <ClubIntro images={images} />
       <section
         aria-labelledby="home-articles"
         className="border-line bg-surface flex flex-col gap-8 border-y px-6 pt-16 pb-12 sm:rounded-3xl sm:border-x sm:px-12 min-[860px]:px-12"

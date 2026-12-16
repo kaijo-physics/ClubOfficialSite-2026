@@ -2,11 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { getArticleUrl } from "@/lib/articles/urls";
 
 export type HeroSlide = { src: string; slug: string; title: string };
+
+// ヒーローに表示しない記事ID
+const EXCLUDED_SLUGS = ["about"];
 
 const SLIDE_MS = 5000;
 const LOAD_TIMEOUT_MS = 20000;
@@ -22,7 +25,16 @@ function shuffle(images: HeroSlide[]) {
   return order;
 }
 
-export default function HeroSlideshow({ images }: { images: HeroSlide[] }) {
+export default function HeroSlideshow({ images: candidates }: { images: HeroSlide[] }) {
+  const images = useMemo(() => {
+    const unique = new Map<string, HeroSlide>();
+    for (const image of candidates) {
+      if (EXCLUDED_SLUGS.includes(image.slug) || unique.has(image.src)) continue;
+      unique.set(image.src, image);
+    }
+    return [...unique.values()];
+  }, [candidates]);
+
   const [current, setCurrent] = useState(images[0]);
   const [previous, setPrevious] = useState<HeroSlide>();
   const [next, setNext] = useState(images[1]);
