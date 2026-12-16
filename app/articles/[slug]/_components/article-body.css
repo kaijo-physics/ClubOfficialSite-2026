@@ -68,8 +68,8 @@
 }
 
 .article-body img:not(:where(.not-prose *)) {
-  max-height: 600px;
-  margin-inline: auto;
+  width: 100%;
+  height: auto;
   border-radius: var(--radius-md);
 }
 

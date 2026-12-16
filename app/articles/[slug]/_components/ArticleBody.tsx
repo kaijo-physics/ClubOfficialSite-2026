@@ -57,7 +57,6 @@ const markdownComponents: Components = {
         alt={alt ?? ""}
         className={className}
         sizes="(max-width: 768px) 100vw, 720px"
-        style={{ width: "auto", height: "auto", maxWidth: `min(100%, ${info.width}px)` }}
       />
     ) : (
       // eslint-disable-next-line @next/next/no-img-element -- 開発時・外部画像・アニメーションは原画像を使う。
@@ -66,7 +65,7 @@ const markdownComponents: Components = {
 
     if (!title?.trim()) return image;
     return (
-      <span className="mx-auto block w-fit max-w-full">
+      <span className="block w-full">
         {image}
         <span className="text-muted mt-2 block text-center text-sm">
           {title}
