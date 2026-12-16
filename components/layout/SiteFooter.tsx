@@ -16,7 +16,7 @@ export default function SiteFooter() {
 
             <nav
               aria-label="フッター"
-              className="text-body col-span-full flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium sm:gap-x-6 @[21rem]:col-span-1"
+              className="text-body col-span-full flex flex-wrap gap-x-4 gap-y-2 text-sm font-normal sm:gap-x-6 @[21rem]:col-span-1"
             >
               {SITE_LINKS.map(({ href, label }) => (
                 <Link
@@ -35,7 +35,7 @@ export default function SiteFooter() {
               <SocialLinks />
             </nav>
           </div>
-          <p className="border-line text-muted pt-4 text-left text-xs sm:border-t">
+          <p className="border-line text-muted pt-4 text-left text-xs font-light sm:border-t">
             &copy; {new Date().getFullYear()} Kaijo Physics Club. All rights
             reserved.
           </p>

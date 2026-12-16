@@ -52,7 +52,7 @@ export default function ArticleList({
             <ArticleThumbnail src={thumbnailUrl} className={styles.image} />
             <div className={`flex flex-col gap-1 ${styles.text}`}>
               <h3
-                className={`link-underline line-clamp-2 font-bold wrap-anywhere ${styles.title}`}
+                className={`link-underline line-clamp-2 font-semibold wrap-anywhere ${styles.title}`}
               >
                 {title}
               </h3>

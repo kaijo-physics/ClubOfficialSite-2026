@@ -11,7 +11,7 @@ const buttonColors = {
   secondary: "border-line bg-surface text-body hover:bg-surface-muted active:bg-surface-muted",
 };
 
-const textButtonClassName = `${sharedClasses} focus-visible:outline-heading gap-2 px-6 py-3 text-sm`;
+const textButtonClassName = `${sharedClasses} focus-visible:outline-heading gap-2 px-6 py-3 text-sm font-medium`;
 
 type ButtonProps = ComponentProps<typeof Link> & {
   variant?: "text" | "wide" | "icon";

@@ -9,13 +9,13 @@ import { SITE_URL } from "@/lib/metadata";
 import "./globals.css";
 
 const ibmPlexSansJP = IBM_Plex_Sans_JP({
-  weight: ["400", "700"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-ibm-plex-sans-jp",
   subsets: ["latin"],
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
-  weight: ["400", "700"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-ibm-plex-mono",
   subsets: ["latin"],
 });

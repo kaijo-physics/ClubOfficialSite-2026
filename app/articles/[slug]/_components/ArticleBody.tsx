@@ -80,7 +80,7 @@ const markdownComponents: Components = {
       href={href}
       target={href?.startsWith("#") ? undefined : "_blank"}
       rel="noopener noreferrer"
-      className="link-underline text-blue-500 visited:text-blue-400"
+      className="link-underline font-normal text-blue-500 visited:text-blue-400"
     />
   ),
   table: ({ children }) => (

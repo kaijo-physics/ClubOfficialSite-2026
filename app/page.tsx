@@ -29,7 +29,7 @@ export default async function HomePage() {
       >
         <h2
           id="home-articles"
-          className="text-heading text-2xl font-bold"
+          className="text-heading text-2xl font-semibold"
         >
           新しい記事
         </h2>
@@ -58,7 +58,7 @@ function ClubIntro({ images }: { images: HeroSlide[] }) {
       <HeroSlideshow key={JSON.stringify(images)} images={images} />
       <div className="flex min-w-0 flex-col gap-6 px-4 min-[860px]:px-0">
         <div className="flex flex-col gap-4">
-          <h1 className="text-heading text-[2.5rem] leading-[1.3] font-black sm:text-5xl">
+          <h1 className="text-heading text-[2.5rem] leading-[1.3] font-semibold sm:text-5xl">
             ものづくりの
             <br />
             部活です。

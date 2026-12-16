@@ -14,7 +14,7 @@ import {
 import type { ArticleSummary } from "@/lib/articles/types";
 
 const pageButton =
-  "text-heading grid size-11 cursor-pointer place-items-center rounded-md font-medium tabular-nums transition-colors hover:bg-surface-muted active:bg-surface-tinted aria-[current=page]:bg-surface-muted disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 sm:size-12";
+  "text-heading grid size-11 cursor-pointer place-items-center rounded-md font-normal tabular-nums transition-colors hover:bg-surface-muted active:bg-surface-tinted aria-[current=page]:bg-surface-muted disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 sm:size-12";
 
 const PAGE_KEY = "articles.currentPage";
 
@@ -59,7 +59,7 @@ export default function ArticlePages({
       <h1
         ref={heading}
         tabIndex={-1}
-        className="text-heading mb-8 scroll-mt-6 text-2xl font-bold"
+        className="text-heading mb-8 scroll-mt-6 text-2xl font-semibold"
       >
         記事一覧
       </h1>

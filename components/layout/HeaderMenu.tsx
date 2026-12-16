@@ -66,7 +66,7 @@ export default function HeaderMenu() {
               <Link
                 href={href}
                 onNavigate={closeMenu}
-                className="hover:bg-surface-muted active:bg-surface-muted active:duration-75 flex items-center justify-between gap-6 rounded-lg p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="hover:bg-surface-muted active:bg-surface-muted active:duration-75 flex items-center justify-between gap-6 rounded-lg p-2 font-normal transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {label}
                 <LuArrowUpRight

@@ -99,7 +99,7 @@ export default function HeroSlideshow({ images }: { images: HeroSlide[] }) {
             sizes="(min-width: 64rem) 488px, (min-width: 860px) calc(50vw - 1.5rem), (min-width: 40rem) calc(100vw - 3rem), calc(100vw - 1rem)"
             className="object-cover"
           />
-          <span className="absolute inset-x-0 bottom-0 bg-linear-to-b from-transparent to-black/80 px-4 pt-10 pb-3 text-xs wrap-anywhere text-white">
+          <span className="absolute inset-x-0 bottom-0 bg-linear-to-b from-transparent to-black/80 px-4 pt-10 pb-3 text-xs font-medium wrap-anywhere text-white">
             {slide.title}
           </span>
         </span>

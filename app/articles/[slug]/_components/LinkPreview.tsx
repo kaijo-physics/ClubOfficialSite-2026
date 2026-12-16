@@ -64,7 +64,7 @@ function LinkCard({
       className="not-prose border-line bg-surface hover:bg-surface-muted focus-visible:bg-surface-muted active:bg-surface-muted my-6 flex h-28 w-full overflow-hidden rounded-md border transition-colors"
     >
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-4 py-2">
-        <span className="text-heading line-clamp-2 font-bold">
+        <span className="text-heading line-clamp-2 font-medium">
           {title || url.href}
         </span>
         <span className="text-muted truncate text-xs">{url.hostname}</span>

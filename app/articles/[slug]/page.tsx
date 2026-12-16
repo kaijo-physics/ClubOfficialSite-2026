@@ -55,7 +55,7 @@ export default async function ArticlePage({
               date={article.date}
               className="text-sm"
             />
-            <h1 className="text-heading text-2xl font-bold sm:text-3xl">{article.title}</h1>
+            <h1 className="text-heading text-2xl font-semibold sm:text-3xl">{article.title}</h1>
           </header>
           <ArticleBody
             id={ARTICLE_BODY_ID}
