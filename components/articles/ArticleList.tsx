@@ -22,7 +22,7 @@ const mobileStyles = {
     card: "min-w-0 items-center rounded-md py-4 sm:h-full sm:flex-col sm:items-stretch sm:py-0",
     image: "bg-surface-tinted w-3/7 shrink-0 sm:w-full",
     text: "min-w-0 flex-1 sm:flex-initial",
-    title: "text-base",
+    title: "text-base sm:text-lg",
   },
 };
 
