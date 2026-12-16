@@ -1,0 +1,9 @@
+/* 撮影用ページだけ共通ナビゲーションと開発ツールの表示を隠す。 */
+html:has(#ogp-preview) nextjs-portal,
+body:has(#ogp-preview) > :is(header, footer) {
+  display: none !important;
+}
+
+body:has(#ogp-preview) > main {
+  padding: 0;
+}
