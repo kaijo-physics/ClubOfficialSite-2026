@@ -20,14 +20,13 @@ export default function TableOfContents({
 }) {
   const [headingLinks, setHeadingLinks] = useState<HeadingLink[]>([]);
   const [currentHeadingId, setCurrentHeadingId] = useState<string>();
-  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [top, setTop] = useState(0);
   const menuRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const articleBody = document.getElementById(bodyId);
     const articleHeader = document.getElementById(headerId);
-    const article = articleHeader?.closest("article");
-    if (!articleBody || !articleHeader || !article) {
+    if (!articleBody || !articleHeader) {
       return;
     }
 
@@ -52,15 +51,11 @@ export default function TableOfContents({
       }
     }
 
-    const positionTableOfContents = () => {
-      const top =
-        article.offsetTop +
-        articleHeader.getBoundingClientRect().bottom -
-        article.getBoundingClientRect().top;
-      setPosition({ top, left: article.offsetLeft + article.offsetWidth });
-    };
+    // 記事と目次は同じ relative 親を基準にする。タイトルが折り返しても下端に揃う。
+    const updateTop = () =>
+      setTop(articleHeader.offsetTop + articleHeader.offsetHeight);
     const resizeObserver = new ResizeObserver(() => {
-      positionTableOfContents();
+      updateTop();
       scheduleHeadingUpdate();
     });
 
@@ -79,7 +74,7 @@ export default function TableOfContents({
         return;
       }
 
-      positionTableOfContents();
+      updateTop();
       setHeadingLinks(
         headings.map((heading) => ({
           id: heading.id,
@@ -94,7 +89,6 @@ export default function TableOfContents({
       window.addEventListener("resize", scheduleHeadingUpdate);
       resizeObserver.observe(articleBody);
       resizeObserver.observe(articleHeader);
-      resizeObserver.observe(article);
       scheduleHeadingUpdate();
     };
 
@@ -130,7 +124,7 @@ export default function TableOfContents({
   const topHeadingLevel = Math.min(...headingLinks.map(({ level }) => level));
 
   return (
-    <aside className="absolute bottom-0 w-60 pl-8" style={position}>
+    <aside className="absolute bottom-0 left-full w-60 pl-8" style={{ top }}>
       <nav
         ref={menuRef}
         aria-label="目次"
@@ -147,7 +141,7 @@ export default function TableOfContents({
               <a
                 href={`#${id}`}
                 aria-current={currentHeadingId === id ? "location" : undefined}
-                className="text-muted hover:text-heading aria-[current=location]:bg-surface-tinted aria-[current=location]:text-heading block rounded-md px-2 py-1.5 text-sm leading-snug wrap-anywhere focus-visible:outline-2 focus-visible:-outline-offset-2"
+                className="link-underline text-muted hover:text-heading aria-[current=location]:bg-surface-tinted aria-[current=location]:text-heading aria-[current=location]:rounded-md block px-2 py-1.5 text-sm leading-snug wrap-anywhere focus-visible:outline-2 focus-visible:-outline-offset-2"
               >
                 {label}
               </a>

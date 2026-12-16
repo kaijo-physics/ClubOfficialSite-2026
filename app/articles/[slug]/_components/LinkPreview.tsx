@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Suspense } from "react";
 
 import { getLinkPreview } from "@/lib/articles/link-preview";
@@ -60,7 +61,7 @@ function LinkCard({
       href={url.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="not-prose border-line bg-surface hover:bg-surface-muted my-6 flex h-28 w-full overflow-hidden rounded-md border transition-colors"
+      className="not-prose border-line bg-surface hover:bg-surface-muted focus-visible:bg-surface-muted active:bg-surface-muted my-6 flex h-28 w-full overflow-hidden rounded-md border transition-colors"
     >
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-4 py-2">
         <span className="text-heading line-clamp-2 font-bold">
@@ -70,7 +71,10 @@ function LinkCard({
       </div>
 
       {image && (
-        <img
+        <Image
+          unoptimized
+          width={200}
+          height={110}
           src={image}
           alt=""
           loading="lazy"
@@ -83,6 +87,9 @@ function LinkCard({
 }
 
 async function LinkCardWithPreview({ url }: { url: URL }) {
-  const { title, image } = await getLinkPreview(url.href.split("#")[0]);
+  // 同じページ内のリンクはプレビューのキャッシュを共有する。
+  const page = new URL(url);
+  page.hash = "";
+  const { title, image } = await getLinkPreview(page.href);
   return <LinkCard url={url} title={title} image={image} />;
 }

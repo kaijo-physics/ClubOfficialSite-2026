@@ -21,6 +21,10 @@
   --tw-prose-td-borders: var(--color-line);
 }
 
+.article-body :is(h1, h2, h3, h4, h5, h6, strong, b, th) {
+  font-weight: 700;
+}
+
 .article-body h1 {
   font-size: var(--text-2xl, 1.5rem);
   line-height: var(--text-2xl--line-height, calc(2 / 1.5));

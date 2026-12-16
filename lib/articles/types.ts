@@ -1,11 +1,10 @@
-export type ArticleSummary = {
+export type Article = {
   slug: string;
   draft: boolean;
   title: string;
   date?: string;
   thumbnailUrl?: string;
-};
-
-export type Article = ArticleSummary & {
   content: string;
 };
+
+export type ArticleSummary = Omit<Article, "content">;

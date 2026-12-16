@@ -4,9 +4,8 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
-import remarkGfm from "remark-gfm";
-import remarkMath from "remark-math";
 
+import { remarkPlugins } from "@/lib/articles/markdown";
 import { getArticleImageUrl } from "@/lib/articles/urls";
 
 const articleHtmlSchema = {
@@ -37,8 +36,6 @@ const articleHtmlSchema = {
   ],
   strip: [...(defaultSchema.strip ?? []), "style", "object", "embed"],
 };
-
-const remarkPlugins: Options["remarkPlugins"] = [remarkGfm, remarkMath];
 
 // 埋め込みHTMLを解析・サニタイズしてから、コード・数式・見出しを加工する。
 const rehypePlugins: Options["rehypePlugins"] = [

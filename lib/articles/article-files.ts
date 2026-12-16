@@ -1,61 +1,47 @@
 import "server-only";
 
-import {
-  ARTICLES_FOLDER,
-  readArticle,
-  readFolderIfExists,
-} from "./read-article.mjs";
+import { getArticleSlugs } from "./files.ts";
+import { readArticle, type ArticleSource } from "./read-article.ts";
 import type { Article, ArticleSummary } from "./types";
-import { getArticleImageUrl } from "./urls";
+import { getArticleImageUrl } from "./urls.ts";
 
-export async function getArticle(
-  slug: string,
-  includeDrafts = process.env.NODE_ENV === "development",
-): Promise<Article | null> {
-  const article = await readArticle(slug, { includeDrafts });
-  if (!article) {
-    return null;
-  }
+async function readVisibleArticle(slug: string) {
+  const article = await readArticle(slug);
+  if (article?.draft && process.env.NODE_ENV !== "development") return null;
+  return article;
+}
 
-  const { title, date, thumbnail, content } = article;
+function toSummary(article: ArticleSource): ArticleSummary {
+  const { slug, title, draft, date, thumbnail } = article;
   return {
     slug,
     title,
-    draft: article.draft,
-    date: typeof date === "string" ? date : undefined,
+    draft,
+    date,
     thumbnailUrl: getArticleImageUrl(slug, thumbnail),
-    content,
   };
 }
 
-/** 表示対象の記事の概要を、新着順に返す。 */
-export async function listArticles(
-  includeDrafts = process.env.NODE_ENV === "development",
-): Promise<ArticleSummary[]> {
-  const folderContents = await readFolderIfExists(ARTICLES_FOLDER);
-  if (!folderContents) {
-    return [];
-  }
+export async function getArticle(slug: string): Promise<Article | null> {
+  const article = await readVisibleArticle(slug);
+  return article && { ...toSummary(article), content: article.content };
+}
 
-  const articles = await Promise.all(
-    folderContents
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => getArticle(entry.name, includeDrafts)),
+/** 読み込みが終わった記事から本文を手放し、一覧には概要だけを残す。 */
+export async function listArticles(): Promise<ArticleSummary[]> {
+  const slugs = await getArticleSlugs({ allowMissing: true });
+  const summaries = await Promise.all(
+    slugs.map(async (slug) => {
+      const article = await readVisibleArticle(slug);
+      return article && toSummary(article);
+    }),
   );
-
-  return articles
-    .filter((article) => article !== null)
-    .map(({ slug, title, date, draft, thumbnailUrl }) => ({
-      slug,
-      title,
-      date,
-      draft,
-      thumbnailUrl,
-    }))
-    .sort(sortByNewestDate);
+  return summaries.filter((article) => article !== null).sort(sortByNewestDate);
 }
 
 function sortByNewestDate(first: ArticleSummary, second: ArticleSummary) {
-  const dateOrder = (second.date ?? "").localeCompare(first.date ?? "");
-  return dateOrder || first.slug.localeCompare(second.slug);
+  const firstDate = first.date ?? "";
+  const secondDate = second.date ?? "";
+  if (firstDate === secondDate) return first.slug.localeCompare(second.slug);
+  return secondDate.localeCompare(firstDate);
 }

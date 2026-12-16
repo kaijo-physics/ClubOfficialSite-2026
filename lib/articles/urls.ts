@@ -1,10 +1,10 @@
 export const ARTICLE_LIST_URL = "/articles";
+export const ARTICLE_ASSETS = "article-assets";
 export const ABOUT_URL = getArticleUrl("about");
 
 /** 記事内の相対パスを配信用URLに変換し、public配下のパスはそのまま使う。 */
-export function getArticleImageUrl(slug: string, imagePath?: unknown) {
+export function getArticleImageUrl(slug: string, imagePath?: string) {
   if (
-    typeof imagePath !== "string" ||
     !imagePath ||
     imagePath.startsWith("#") ||
     imagePath.startsWith("?") ||
@@ -22,9 +22,9 @@ export function getArticleImageUrl(slug: string, imagePath?: unknown) {
   const relativePath = imagePath.startsWith("./")
     ? imagePath.slice(2)
     : imagePath;
-  return `/article-assets/${encodeURIComponent(slug)}/${relativePath}`;
+  return `/${ARTICLE_ASSETS}/${encodeURIComponent(slug)}/${relativePath}`;
 }
 
-export function getArticleUrl(slug: string): `/articles/${string}` {
-  return `${ARTICLE_LIST_URL}/${encodeURIComponent(slug)}`;
+export function getArticleUrl(slug: string) {
+  return `${ARTICLE_LIST_URL}/${encodeURIComponent(slug)}` as const;
 }
