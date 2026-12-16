@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { LuArrowLeft as ArrowLeft } from "react-icons/lu";
+import { LuArrowLeft } from "react-icons/lu";
 
 import ArticleDate from "@/components/articles/ArticleDate";
 import Button from "@/components/ui/Button";
+import PageContainer from "@/components/ui/PageContainer";
 import { getArticle } from "@/lib/articles/article-files";
-import { getDescription } from "@/lib/articles/markdown.mjs";
-import { pageMetadata, SITE_NAME } from "@/lib/metadata";
+import { pageMetadata } from "@/lib/metadata";
 import { ARTICLE_LIST_URL, getArticleUrl } from "@/lib/articles/urls";
 
 import ArticleBody from "./_components/ArticleBody";
@@ -33,12 +33,7 @@ export async function generateMetadata({
       robots: { index: false, follow: false },
     };
   }
-  return pageMetadata(
-    getArticleUrl(slug),
-    article.title,
-    getDescription(article.content) || `${SITE_NAME}の記事「${article.title}」`,
-    article.thumbnailUrl,
-  );
+  return pageMetadata(getArticleUrl(slug), article.title);
 }
 
 export default async function ArticlePage({
@@ -48,39 +43,38 @@ export default async function ArticlePage({
   const article = await getPageArticle(slug);
 
   return (
-    <div className="relative">
-      <article className="border-line bg-surface -mx-2 flex max-w-[818px] flex-col gap-12 overflow-hidden border-y px-6 pt-16 pb-12 sm:mx-0 sm:rounded-3xl sm:border-x md:px-12">
-        <header
-          id={ARTICLE_HEADER_ID}
-          className="border-line text-heading flex flex-col gap-2 border-b pb-4"
-        >
-          <ArticleDate
-            draft={article.draft}
-            date={article.date}
-            className="text-sm"
-          />
-          <h1 className="text-heading text-3xl font-bold">{article.title}</h1>
-        </header>
-        <ArticleBody
-          id={ARTICLE_BODY_ID}
-          slug={article.slug}
-          content={article.content}
-        />
-        <footer className="border-line flex justify-center border-t pt-12">
-          <Button
-            href={ARTICLE_LIST_URL}
-            className="w-full sm:min-h-12 sm:w-fit sm:min-w-80 sm:text-base"
+    <PageContainer>
+      <div className="relative max-w-[818px]">
+        <article className="border-line bg-surface flex flex-col gap-12 overflow-hidden border-y px-6 sm:px-8 pt-16 pb-12 sm:rounded-3xl sm:border-x md:px-12">
+          <header
+            id={ARTICLE_HEADER_ID}
+            className="border-line text-heading flex flex-col gap-2 border-b pb-4"
           >
-            <ArrowLeft aria-hidden="true" size={16} />
-            記事一覧に戻る
-          </Button>
-        </footer>
-      </article>
-      <TableOfContents
-        key={article.slug}
-        bodyId={ARTICLE_BODY_ID}
-        headerId={ARTICLE_HEADER_ID}
-      />
-    </div>
+            <ArticleDate
+              draft={article.draft}
+              date={article.date}
+              className="text-sm"
+            />
+            <h1 className="text-heading text-2xl font-bold sm:text-3xl">{article.title}</h1>
+          </header>
+          <ArticleBody
+            id={ARTICLE_BODY_ID}
+            slug={article.slug}
+            content={article.content}
+          />
+          <footer className="border-line flex justify-center border-t pt-12">
+            <Button href={ARTICLE_LIST_URL} variant="wide">
+              <LuArrowLeft aria-hidden="true" size={16} />
+              記事一覧に戻る
+            </Button>
+          </footer>
+        </article>
+        <TableOfContents
+          key={article.slug}
+          bodyId={ARTICLE_BODY_ID}
+          headerId={ARTICLE_HEADER_ID}
+        />
+      </div>
+    </PageContainer>
   );
 }

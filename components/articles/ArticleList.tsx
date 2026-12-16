@@ -1,69 +1,66 @@
 import Link from "next/link";
 
 import type { ArticleSummary } from "@/lib/articles/types";
-import { ARTICLE_LIST_URL } from "@/lib/articles/urls";
+import { getArticleUrl } from "@/lib/articles/urls";
 
-import ArticleCard from "./ArticleCard";
+import ArticleDate from "./ArticleDate";
+import ArticleThumbnail from "./ArticleThumbnail";
 
-const listClasses = {
-  home: "grid grid-cols-1 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 sm:grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))]",
-  archive:
-    "divide-line divide-y sm:divide-y-0 sm:grid sm:gap-x-6 sm:gap-y-8 sm:pt-8 sm:grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))]",
+// 640px以上では、どちらのページも同じカードを並べる。
+const desktopGrid =
+  "sm:grid sm:grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] sm:gap-x-6 sm:gap-y-10";
+const mobileStyles = {
+  card: {
+    list: "grid grid-cols-1 gap-y-8",
+    card: "h-full flex-col",
+    image: "w-full",
+    text: "w-full",
+    title: "text-lg",
+  },
+  list: {
+    list: "divide-line divide-y sm:divide-y-0",
+    card: "min-w-0 items-center rounded-md py-4 sm:h-full sm:flex-col sm:items-stretch sm:py-0",
+    image: "bg-surface-tinted w-3/7 shrink-0 sm:w-full",
+    text: "min-w-0 flex-1 sm:flex-initial",
+    title: "text-base",
+  },
 };
 
-type ListVariant = keyof typeof listClasses;
+type ArticleListProps = {
+  articles: ArticleSummary[];
+  mobileLayout: keyof typeof mobileStyles;
+};
 
 export default function ArticleList({
   articles,
-  variant = "archive",
-}: {
-  articles: ArticleSummary[];
-  variant?: ListVariant;
-}) {
+  mobileLayout,
+}: ArticleListProps) {
   if (articles.length === 0) {
-    return (
-      <p className={variant === "archive" ? "pt-6 sm:pt-8" : undefined}>
-        公開されている記事はありません。
-      </p>
-    );
+    return <p>公開されている記事はありません。</p>;
   }
 
+  const styles = mobileStyles[mobileLayout];
+
   return (
-    <ul className={listClasses[variant]}>
-      {articles.map((article) => (
-        <li key={article.slug} className="min-w-0">
-          <ArticleCard
-            article={article}
-            compactOnMobile={variant === "archive"}
-          />
+    <ul className={`${desktopGrid} ${styles.list}`}>
+      {articles.map(({ slug, title, thumbnailUrl, date, draft }) => (
+        <li key={slug} className="min-w-0">
+          <Link
+            href={getArticleUrl(slug)}
+            className={`group text-heading flex gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 ${styles.card}`}
+          >
+            <ArticleThumbnail src={thumbnailUrl} className={styles.image} />
+            <div className={`flex flex-col gap-1 ${styles.text}`}>
+              <h3
+                className={`link-underline line-clamp-2 font-bold wrap-anywhere ${styles.title}`}
+              >
+                {title}
+              </h3>
+              <ArticleDate date={date} draft={draft} className="text-xs" />
+            </div>
+          </Link>
         </li>
       ))}
     </ul>
-  );
-}
-
-export function ArticleListTitle({ variant }: { variant: ListVariant }) {
-  const isHomePage = variant === "home";
-  const Heading = isHomePage ? "h2" : "h1";
-
-  return (
-    <div className="border-line flex flex-col gap-2 border-b pb-4 sm:pb-6">
-      <Heading
-        id={isHomePage ? "home-articles" : undefined}
-        className="text-heading text-4xl font-black"
-      >
-        {isHomePage ? (
-          <Link
-            href={ARTICLE_LIST_URL}
-            className="hover:decoration-heading focus-visible:decoration-heading active:decoration-heading underline decoration-transparent decoration-[0.8px] underline-offset-4 transition-colors duration-300"
-          >
-            Articles
-          </Link>
-        ) : (
-          "Articles"
-        )}
-      </Heading>
-      <p className="text-muted text-sm">{isHomePage ? "記事" : "記事一覧"}</p>
-    </div>
   );
 }

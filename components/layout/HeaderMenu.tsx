@@ -2,11 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef } from "react";
-import {
-  LuArrowUpRight as ArrowUpRight,
-  LuMenu as Menu,
-  LuX as X,
-} from "react-icons/lu";
+import { LuArrowUpRight, LuMenu, LuX } from "react-icons/lu";
 
 import { iconButtonClassName } from "@/components/ui/Button";
 
@@ -17,6 +13,10 @@ export default function HeaderMenu() {
   const menuId = useId();
   const menuRef = useRef<HTMLDetailsElement>(null);
   const menuButtonRef = useRef<HTMLElement>(null);
+
+  function closeMenu() {
+    if (menuRef.current) menuRef.current.open = false;
+  }
 
   useEffect(() => {
     function closeMenuIfOutside(event: Event) {
@@ -40,7 +40,7 @@ export default function HeaderMenu() {
       className="group relative z-20 shrink-0 select-none"
       onKeyDown={(event) => {
         if (event.key === "Escape" && event.currentTarget.open) {
-          event.currentTarget.open = false;
+          closeMenu();
           menuButtonRef.current?.focus();
         }
       }}
@@ -51,8 +51,8 @@ export default function HeaderMenu() {
         aria-label="メニュー"
         aria-controls={menuId}
       >
-        <Menu size={22} className="group-open:hidden" aria-hidden="true" />
-        <X size={22} className="hidden group-open:block" aria-hidden="true" />
+        <LuMenu size={22} className="group-open:hidden" aria-hidden="true" />
+        <LuX size={22} className="hidden group-open:block" aria-hidden="true" />
       </summary>
 
       <nav
@@ -65,15 +65,11 @@ export default function HeaderMenu() {
             <li key={href}>
               <Link
                 href={href}
-                onNavigate={() => {
-                  if (menuRef.current) {
-                    menuRef.current.open = false;
-                  }
-                }}
-                className="hover:bg-surface-muted flex items-center justify-between gap-6 rounded-lg p-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                onNavigate={closeMenu}
+                className="hover:bg-surface-muted active:bg-surface-muted active:duration-75 flex items-center justify-between gap-6 rounded-lg p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {label}
-                <ArrowUpRight
+                <LuArrowUpRight
                   className="text-muted shrink-0"
                   size={16}
                   aria-hidden="true"
@@ -85,7 +81,7 @@ export default function HeaderMenu() {
         <div
           role="group"
           aria-label="SNS"
-          className="border-line border-t pt-4"
+          className="border-line border-t pt-4 px-2"
         >
           <SocialLinks />
         </div>

@@ -1,47 +1,50 @@
-import Image from "next/image";
-import {
-  LuArrowUpRight as ArrowUpRight,
-  LuArrowRight as ArrowRight,
-} from "react-icons/lu";
+import { LuArrowUpRight, LuArrowRight } from "react-icons/lu";
 
-import ArticleList, {
-  ArticleListTitle,
-} from "@/components/articles/ArticleList";
+import ArticleList from "@/components/articles/ArticleList";
 import Button from "@/components/ui/Button";
 import PageContainer from "@/components/ui/PageContainer";
 import { listArticles } from "@/lib/articles/article-files";
 import { ABOUT_URL, ARTICLE_LIST_URL } from "@/lib/articles/urls";
-import heroImage from "@/public/hero.jpg";
+import { pageMetadata } from "@/lib/metadata";
+import HeroSlideshow, { type HeroSlide } from "./HeroSlideshow";
 
-import { pageMetadata, SITE_NAME } from "@/lib/metadata";
-
-export const metadata = pageMetadata(
-  "/",
-  SITE_NAME,
-  "海城中高物理部の公式サイトです。電子工作やプログラミング、ゲーム制作などの活動や、海城祭で展示した作品を紹介します。",
-);
+export const metadata = pageMetadata("/");
 
 const HOME_ARTICLE_COUNT = 6;
 
 export default async function HomePage() {
-  const articles = (await listArticles()).slice(0, HOME_ARTICLE_COUNT);
+  const articles = await listArticles();
+  const images = new Map<string, HeroSlide>();
+  for (const { draft, thumbnailUrl, slug, title } of articles) {
+    if (draft || !thumbnailUrl || images.has(thumbnailUrl)) continue;
+    images.set(thumbnailUrl, { src: thumbnailUrl, slug, title });
+  }
 
   return (
     <PageContainer className="flex flex-col gap-20 sm:gap-24">
-      <ClubIntro />
+      <ClubIntro images={[...images.values()]} />
       <section
         aria-labelledby="home-articles"
-        className="border-line bg-surface flex flex-col gap-6 rounded-3xl border px-6 py-12 sm:gap-8 sm:px-8 md:px-12"
+        className="border-line bg-surface flex flex-col gap-8 border-y px-6 pt-16 pb-12 sm:rounded-3xl sm:border-x sm:px-12 min-[860px]:px-12"
       >
-        <ArticleListTitle variant="home" />
+        <h2
+          id="home-articles"
+          className="text-heading text-2xl font-bold"
+        >
+          新しい記事
+        </h2>
         <div className="flex flex-col gap-8 sm:gap-12">
-          <ArticleList articles={articles} variant="home" />
+          <ArticleList
+            articles={articles.slice(0, HOME_ARTICLE_COUNT)}
+            mobileLayout="card"
+          />
           <Button
             href={ARTICLE_LIST_URL}
-            className="w-full self-center sm:min-h-12 sm:w-fit sm:min-w-80 sm:text-base"
+            variant="wide"
+            className="self-center"
           >
             記事一覧
-            <ArrowRight size={16} aria-hidden="true" />
+            <LuArrowRight size={16} aria-hidden="true" />
           </Button>
         </div>
       </section>
@@ -49,30 +52,24 @@ export default async function HomePage() {
   );
 }
 
-function ClubIntro() {
+function ClubIntro({ images }: { images: HeroSlide[] }) {
   return (
-    <div className="grid gap-6 md:grid-cols-2 md:items-center md:gap-12">
-      <Image
-        src={heroImage}
-        alt="お茶漬けと急須"
-        className="aspect-[4/3] h-auto w-full rounded-3xl object-cover object-right"
-        sizes="(min-width: 64rem) 456px, (min-width: 48rem) 50vw, 100vw"
-        preload
-      />
-      <div className="flex min-w-0 flex-col gap-6 px-4 md:px-0">
+    <div className="grid gap-6 px-2 sm:px-0 min-[860px]:grid-cols-[50%_minmax(0,1fr)] min-[860px]:items-center min-[860px]:gap-12">
+      <HeroSlideshow key={JSON.stringify(images)} images={images} />
+      <div className="flex min-w-0 flex-col gap-6 px-4 min-[860px]:px-0">
         <div className="flex flex-col gap-4">
-          <h1 className="text-heading text-[2.8rem] leading-[1.3] font-black sm:text-5xl">
+          <h1 className="text-heading text-[2.5rem] leading-[1.3] font-black sm:text-5xl">
             ものづくりの
             <br />
             部活です。
           </h1>
-          <p className="text-body leading-relaxed">
+          <p className="text-body text-sm sm:text-base">
             海城中高物理部では、電子工作やプログラミング、ゲーム制作など、技術系の活動を幅広く行っています。
           </p>
         </div>
-        <Button href={ABOUT_URL} className="w-fit">
+        <Button href={ABOUT_URL} priority="primary" className="w-fit">
           物理部について
-          <ArrowUpRight size={16} aria-hidden="true" />
+          <LuArrowUpRight size={16} aria-hidden="true" />
         </Button>
       </div>
     </div>

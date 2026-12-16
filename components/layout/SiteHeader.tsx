@@ -6,7 +6,7 @@ import SiteLogo from "./SiteLogo";
 export default function SiteHeader() {
   return (
     <header>
-      <PageContainer className="flex items-center justify-between gap-4 py-4 sm:py-8">
+      <PageContainer className="flex items-center justify-between gap-4 px-2 py-6 sm:pb-12">
         <SiteLogo />
         <HeaderMenu />
       </PageContainer>

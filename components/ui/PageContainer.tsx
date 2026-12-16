@@ -10,7 +10,7 @@ export default function PageContainer({
   className = "",
 }: PageContainerProps) {
   return (
-    <div className={`mx-auto w-full max-w-5xl px-2 sm:px-8 ${className}`}>
+    <div className={`mx-auto w-full max-w-5xl sm:px-6 ${className}`}>
       {children}
     </div>
   );

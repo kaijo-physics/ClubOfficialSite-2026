@@ -32,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="bg-grid bg-canvas text-body flex min-h-screen flex-col">
         <SiteHeader />
-        <main className="flex-1 pt-2 pb-24 sm:pt-4">{children}</main>
+        <main className="flex-1 sm:pb-24">{children}</main>
         <SiteFooter />
       </body>
     </html>

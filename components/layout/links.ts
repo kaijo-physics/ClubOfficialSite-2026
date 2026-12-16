@@ -1,4 +1,4 @@
-import { SiGithub, SiInstagram, SiX, SiYoutube } from "react-icons/si";
+import { SiInstagram, SiX, SiYoutube } from "react-icons/si";
 
 import { ABOUT_URL, ARTICLE_LIST_URL } from "@/lib/articles/urls";
 
@@ -25,10 +25,5 @@ export const SOCIAL_LINKS = [
     label: "YouTube",
     href: "https://www.youtube.com/watch?v=JuJQAXy_El4",
     Icon: SiYoutube,
-  },
-  {
-    label: "GitHub",
-    href: "https://github.com/kaijo-physics",
-    Icon: SiGithub,
   },
 ] as const;
