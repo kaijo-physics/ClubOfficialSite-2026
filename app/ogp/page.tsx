@@ -20,6 +20,14 @@ export default function OgpPreviewPage() {
       <div
         id="ogp-preview"
         className="bg-grid bg-canvas grid h-[630px] w-[1200px] place-items-center"
+        style={{
+          backgroundSize: "100px 100px",
+          backgroundPosition: "center calc(50% - 1.5px)",
+          backgroundImage: `
+            linear-gradient(to right, var(--grid-line) 3px, transparent 3px),
+            linear-gradient(to bottom, var(--grid-line) 3px, transparent 3px)
+          `,
+        }}
       >
         <div className="text-heading flex w-[600px] items-center justify-center gap-[30px] text-[90px]">
           <Image
@@ -30,7 +38,7 @@ export default function OgpPreviewPage() {
             className="h-auto w-[187.5px] shrink-0"
             preload
           />
-          <div className="leading-[1.5] whitespace-nowrap">
+          <div className="translate-y-[11.25px] leading-[1.5] whitespace-nowrap">
             <span className="-mb-[15px] block text-[45px]">
               海城中学高等学校
             </span>
