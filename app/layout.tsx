@@ -30,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ja"
       className={`${ibmPlexSansJP.variable} ${ibmPlexMono.variable} bg-canvas overscroll-y-none antialiased`}
     >
-      <body className="bg-grid bg-canvas text-body flex min-h-screen flex-col">
+      <body className="bg-grid bg-canvas text-body flex min-h-screen flex-col font-sans">
         <SiteHeader />
         <main className="flex-1 sm:pb-24">{children}</main>
         <SiteFooter />

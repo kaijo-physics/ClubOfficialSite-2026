@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+@theme inline {
+  --font-sans: var(--font-ibm-plex-sans-jp), sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), monospace;
+}
+
 @theme static {
   --color-canvas: var(--color-slate-50);
   --color-surface: var(--color-white);
