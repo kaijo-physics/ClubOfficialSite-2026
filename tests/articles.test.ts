@@ -314,3 +314,14 @@ test("本文画像は原寸を記録し、同名で差し替えると識別子�
   assert.equal(first.height, 10);
   assert.notEqual(first.version, (await buildImage("blue")).version);
 });
+
+test("記事の概要は省略でき、文字列で指定できる", () => {
+  const read = (value: string) =>
+    parseArticle(`---\ntitle: 実験\ndescription: ${value}\n---\n本文`);
+  const article = read("光の実験");
+  assert.equal(article.description, "光の実験");
+  assert.deepEqual(article.issues, []);
+  assert.equal(parseArticle(published).description, undefined);
+  assert.equal(read("").description, undefined);
+  assert.match(read("123").issues[0] ?? "", /description/);
+});

@@ -3,7 +3,7 @@ import path from "node:path";
 import { JSON_SCHEMA, load } from "js-yaml";
 import { ARTICLES_FOLDER, isMissingFile, isSafePathPart } from "./files.ts";
 
-const fields = new Set(["title", "date", "draft", "thumbnail"]);
+const fields = new Set(["title", "description", "date", "draft", "thumbnail"]);
 
 function isDate(value: unknown): value is string {
   return (
@@ -29,6 +29,7 @@ export function parseArticle(markdown: string) {
   }
   const {
     title,
+    description,
     date,
     draft = false,
     thumbnail,
@@ -43,6 +44,9 @@ export function parseArticle(markdown: string) {
   const issues = Object.keys(data)
     .filter((key) => !fields.has(key))
     .map((key) => "不明な項目 " + key);
+  if (description != null && typeof description !== "string") {
+    issues.push("description は文字列で指定してください");
+  }
   const validDate = isDate(date) ? date : undefined;
   if (date != null && !validDate) {
     issues.push("date は実在する日付を YYYY-MM-DD 形式で指定してください");
@@ -55,6 +59,7 @@ export function parseArticle(markdown: string) {
   return {
     title,
     draft,
+    description: typeof description === "string" ? description.trim() || undefined : undefined,
     date: validDate,
     thumbnail: validThumbnail,
     content: markdown.slice(match[0].length),

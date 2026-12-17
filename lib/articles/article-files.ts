@@ -12,10 +12,11 @@ async function readVisibleArticle(slug: string) {
 }
 
 function toSummary(article: ArticleSource): ArticleSummary {
-  const { slug, title, draft, date, thumbnail } = article;
+  const { slug, title, description, draft, date, thumbnail } = article;
   return {
     slug,
     title,
+    description,
     draft,
     date,
     thumbnailUrl: getArticleImageUrl(slug, thumbnail),
