@@ -1,5 +1,6 @@
 ---
 title: "プロジェクションマッピング班部誌2"
+date: "2023-09-23"
 thumbnail: "./motion_capture.png"
 ---
 

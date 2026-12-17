@@ -1,5 +1,6 @@
 ---
 title: "ロボカップ班部誌"
+date: "2023-09-23"
 thumbnail: "./robocup.png"
 ---
 

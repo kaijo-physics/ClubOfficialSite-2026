@@ -1,5 +1,6 @@
 ---
 title: "LEDCUBE"
+date: "2023-09-23"
 thumbnail: "./ledcube.png"
 ---
 ## LEDキューブとは
